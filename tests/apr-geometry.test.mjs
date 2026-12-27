@@ -17,7 +17,7 @@ test("rotación de 90 grados conserva dimensiones e intercambia proyección", ()
 
 test("SAT detecta solape entre rectángulos girados", () => {
   const a = rectanglePolygon(0, 0, 100, 40, 35);
-  const b = rectanglePolygon(45, 10, 80, 30, -20);
+  const b = rectanglePolygon(30, 30, 80, 30, -20);
   assert.ok(a && b && polygonsIntersect(a, b));
 });
 
