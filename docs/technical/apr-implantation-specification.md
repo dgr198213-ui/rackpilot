@@ -1,0 +1,46 @@
+# Especificación de implantación APR — versión 0.5.0
+
+## Propósito
+
+Representar una distribución preliminar de alineaciones APR en el interior de una nave, con coordenadas explícitas y obstáculos rectangulares conocidos. Facilita la preparación de ofertas y la revisión espacial inicial antes de elaborar un plano técnico definitivo.
+
+## Datos de entrada
+
+- Anchura y longitud interiores de la nave ya registradas en el proyecto.
+- Coordenadas X/Y y orientación de cada alineación.
+- Longitud y profundidad exteriores de la huella de implantación, introducidas expresamente.
+- Obstáculos con coordenadas X/Y, anchura y profundidad.
+- Identificadores y nombres de alineaciones y obstáculos.
+
+La longitud y profundidad exteriores no se infieren desde las luces libres de las bahías ni desde el fondo nominal del bastidor: deben contemplar lo que corresponda a la huella real y ser facilitadas por el responsable del diseño.
+
+## Sistema de coordenadas
+
+Origen en la esquina interior inferior izquierda de la nave. Eje X sobre la anchura interior; eje Y sobre la longitud interior. Todas las magnitudes lineales se expresan en milímetros. El giro positivo es antihorario. La posición se refiere a la esquina local inferior izquierda de la huella rectangular de la alineación.
+
+## Representación
+
+- El contorno de nave utiliza las dimensiones interiores declaradas.
+- Cada alineación se representa como rectángulo girado con la huella exterior declarada.
+- Los obstáculos se representan como rectángulos alineados con los ejes.
+- La vista solo se considera proporcional cuando se conocen ambas dimensiones interiores de nave.
+- Las alineaciones sin posición, orientación o huella completa no se dibujan como geometría colocada; sus datos permanecen pendientes.
+
+## Detección geométrica
+
+La detección de solapes usa intersección de polígonos rectangulares mediante separación de ejes. Los límites de nave se evalúan comprobando los vértices de la huella girada. Se comparan huellas de alineaciones entre sí y contra obstáculos con geometría completa.
+
+No se aplican holguras, márgenes, anchos de pasillo ni tolerancias implícitas. No se declara que una implantación sea operativa o conforme porque no se detecten solapes. Los obstáculos solo representan lo que el usuario haya introducido.
+
+## Evolución pendiente
+
+- Obstáculos orientables y polígonos no rectangulares.
+- Pilares, puertas, muelles, instalaciones y zonas restringidas con clases propias.
+- Pasillos y zonas operativas definidas mediante requisitos de proyecto y fuentes verificadas.
+- Unidades de carga y equipos de manutención representados con geometría y envolventes de operación documentadas.
+- Exportación del plano general al expediente PDF.
+- Pruebas automatizadas de transformaciones, límites y detección de intersecciones.
+
+## Seguridad técnica
+
+La vista es una herramienta de prediseño y coordinación. No sustituye levantamiento de nave, plano de arquitectura, coordinación de instalaciones, revisión de circulación, documentación del fabricante ni aprobación de ingeniería. No es un plano de ejecución ni certifica distancias reglamentarias.
