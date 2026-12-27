@@ -128,3 +128,12 @@ Hasta completar los pasos anteriores:
 - Las capacidades de fabricante se muestran solo si la referencia exacta y sus condiciones están verificadas.
 - Los resultados incompletos deben indicar **PENDIENTE / BLOQUEADO / NO VERIFICADO**, nunca “cumple”.
 - La documentación normativa original y las tablas protegidas permanecen fuera del repositorio público.
+
+
+## 8. Catálogo documental ampliado desde la biblioteca
+
+Se incorporó el documento [library-catalogue-baseline.md](./library-catalogue-baseline.md), derivado del índice privado de biblioteca. Registra 28 entidades fabricantes/proveedores/integradores, la taxonomía de sistemas, 18 documentos/portales y el procedimiento para capturar datos de componentes y capacidades. Es un inventario de metadatos: no acredita que los fabricantes, modelos o documentos estén vigentes ni habilita capacidades para cálculo.
+
+La taxonomía separa explícitamente las tipologías de racks de los equipos APQ (armarios, cubetos, depósitos y botellas de gases). Estos últimos no se incorporan al motor estructural APR. También se conserva la distinción entre catálogo comercial, manual de montaje, manual de uso/inspección y tabla de capacidad.
+
+La incorporación de datos al motor exige como mínimo fabricante, modelo, configuración, documento/revisión, página o tabla, unidad y condiciones de aplicación. Si falta trazabilidad, el dato queda pendiente, ambiguo, histórico o no utilizable.
