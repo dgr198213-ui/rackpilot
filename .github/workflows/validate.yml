@@ -32,6 +32,8 @@ jobs:
           cache: pnpm
       - name: Install dependencies
         run: pnpm install --frozen-lockfile
+      - name: Geometry unit tests
+        run: pnpm test:geometry
       - name: TypeScript validation
         run: pnpm check
       - name: Production build
