@@ -45,7 +45,7 @@ function isProjectData(value: unknown): value is Project {
       value.app.name !== "RackPilot" || !isText(value.app.version) ||
       !isRecord(value.project) || !isText(value.project.id) || !isText(value.project.name) ||
       !isText(value.project.reference) || !isText(value.project.client) ||
-      !isText(value.project.location) || !Number.isInteger(value.project.revision) || value.project.revision < 1 ||
+      !isText(value.project.location) || typeof value.project.revision !== "number" || !Number.isInteger(value.project.revision) || value.project.revision < 1 ||
       value.project.status !== "draft" || !isRecord(value.warehouse) ||
       !isNullableNumber(value.warehouse.internalWidthMm) ||
       !isNullableNumber(value.warehouse.internalLengthMm) ||
