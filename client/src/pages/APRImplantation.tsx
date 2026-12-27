@@ -47,7 +47,8 @@ export default function APRImplantation() {
       }
       if(m.item.kind==="handling_equipment")for(const rackRect of rects)if(rackRect.poly&&overlaps(m.poly,rackRect.poly))result.push("La envolvente declarada de "+m.item.name+" intersecta la huella de "+rackRect.row.name+".");
     }
-    for(let i=0;i<mobile.length;i++)for(let j=i+1;j<mobile.length;j++)if(mobile[i].poly&&mobile[j].poly&&overlaps(mobile[i].poly,mobile[j].poly))result.push("Posible solape entre "+mobile[i].item.name+" y "+mobile[j].item.name+".");
+    for(const m of mobile)if(m.poly&&width!==null&&length!==null&&m.poly.some(([x,y])=>x<0||y<0||x>width||y>length))result.push(m.item.name+": la envolvente declarada rebasa los límites interiores de la nave.");
+    for(let i=0;i<mobile.length;i++)for(let j=i+1;j<mobile.length;j++){const left=mobile[i].poly;const right=mobile[j].poly;if(left&&right&&overlaps(left,right))result.push("Posible solape entre "+mobile[i].item.name+" y "+mobile[j].item.name+".");}
     if(width===null||length===null)result.push("Límites de nave incompletos: no se comprueba el encaje respecto al perímetro.");
     return result;
   },[project,rack]);
