@@ -157,6 +157,10 @@ export default function APRWorkspace() {
     for (const [label, value] of Object.entries(project.warehouse)) if (value !== null && value <= 0) out.push(`La dimensión de almacén ${label} debe ser mayor que cero.`);
     const rack = project.rackConfigurations[0];
     if (rack && (!rack.manufacturer.trim() || !rack.family.trim() || !rack.model.trim())) out.push("Identificación de fabricante, familia y modelo APR incompleta.");
+    if (rack?.components.some(component => component.quantity === null)) out.push("Hay componentes del despiece con cantidad pendiente.");
+    if (rack?.components.some(component => !component.description.trim())) out.push("Hay componentes del despiece sin descripción.");
+    if (rack?.components.some(component => component.quantityOrigin === "estimated" && !component.notes.trim())) out.push("Las cantidades marcadas como estimadas requieren una nota de criterio.");
+    if (rack?.components.some(component => component.sourceReferenceId && !rack.technicalReferences.some(ref => ref.id === component.sourceReferenceId))) out.push("Hay componentes con una referencia documental inexistente.");
     if (rack && (rack.overallHeightMm === null || rack.frameDepthMm === null || rack.bayCount === null)) out.push("Geometría principal del rack APR incompleta.");
     if (rack?.rows.some(row => row.bays.some(bay => bay.clearWidthMm === null || bay.clearWidthMm <= 0))) out.push("Una o varias bahías no tienen una luz libre válida.");
     if (rack?.anchorageStatus === "unknown") out.push("Condición de anclaje desconocida.");
