@@ -5,7 +5,8 @@ import { ArrowLeft, Plus, Trash2, Save, AlertTriangle } from "lucide-react";
 type Placement = { xMm: number | null; yMm: number | null; angleDeg: number | null };
 type Row = { id: string; name: string; bays: unknown[]; placement: Placement; footprintLengthMm: number | null; footprintDepthMm: number | null };
 type Obstacle = { id: string; name: string; xMm: number | null; yMm: number | null; widthMm: number | null; depthMm: number | null };
-type Project = { schemaVersion: string; project: { name: string }; warehouse: { internalWidthMm: number | null; internalLengthMm: number | null }; rackConfigurations: Array<{ rows: Row[] }>; siteObstacles: Obstacle[] };
+type MobileEnvelope = { id: string; name: string; kind: "load_unit" | "handling_equipment"; xMm: number | null; yMm: number | null; widthMm: number | null; depthMm: number | null; angleDeg: number | null; source: string };
+type Project = { schemaVersion: string; project: { name: string }; warehouse: { internalWidthMm: number | null; internalLengthMm: number | null }; rackConfigurations: Array<{ rows: Row[] }>; siteObstacles: Obstacle[]; mobileEnvelopes: MobileEnvelope[] };
 const KEY = "rackpilot.apr.project.v1";
 const num = (v: string) => v.trim() === "" ? null : Number.isFinite(Number(v)) ? Number(v) : null;
 const corners = (x: number, y: number, w: number, d: number, a: number) => {
@@ -23,11 +24,12 @@ function Field({label,value,unit,onChange}:{label:string;value:number|null;unit:
 export default function APRImplantation() {
   const [project,setProject]=useState<Project|null>(null);
   const [message,setMessage]=useState("");
-  useEffect(()=>{try{const raw=localStorage.getItem(KEY);if(!raw){setMessage("No hay un proyecto APR guardado en este navegador.");return;}const p=JSON.parse(raw) as Project;if(p.schemaVersion!=="0.5.0"||!p.rackConfigurations?.[0]?.rows){setMessage("El proyecto no tiene el esquema APR 0.5.0. Abra primero Proyecto APR para actualizarlo.");return;}setProject(p);}catch{setMessage("No se pudo leer el proyecto local.");}},[]);
+  useEffect(()=>{try{const raw=localStorage.getItem(KEY);if(!raw){setMessage("No hay un proyecto APR guardado en este navegador.");return;}const p=JSON.parse(raw) as Project;if(p.schemaVersion!=="0.6.0"||!p.rackConfigurations?.[0]?.rows){setMessage("El proyecto no tiene el esquema APR 0.5.0. Abra primero Proyecto APR para actualizarlo.");return;}setProject(p);}catch{setMessage("No se pudo leer el proyecto local.");}},[]);
   const rack=project?.rackConfigurations[0];
   const save=(next:Project)=>{setProject(next);try{localStorage.setItem(KEY,JSON.stringify(next));setMessage("Implantación guardada localmente.");}catch{setMessage("No se pudo guardar. Exporte una copia del proyecto desde Proyecto APR.");}};
   const updateRow=(id:string,patch:Partial<Row>)=>{if(!project||!rack)return;save({...project,rackConfigurations:project.rackConfigurations.map((r,i)=>i===0?{...r,rows:r.rows.map(row=>row.id===id?{...row,...patch}:row)}:r)});};
   const updateObstacle=(id:string,patch:Partial<Obstacle>)=>{if(!project)return;save({...project,siteObstacles:project.siteObstacles.map(o=>o.id===id?{...o,...patch}:o)});};
+  const updateEnvelope=(id:string,patch:Partial<MobileEnvelope>)=>{if(!project)return;save({...project,mobileEnvelopes:project.mobileEnvelopes.map(o=>o.id===id?{...o,...patch}:o)});};
   const checks=useMemo(()=>{
     if(!project||!rack)return [];
     const result:string[]=[];
@@ -40,6 +42,7 @@ export default function APRImplantation() {
     return result;
   },[project,rack]);
   const addObstacle=()=>{if(!project)return;save({...project,siteObstacles:[...project.siteObstacles,{id:crypto.randomUUID(),name:"Obstáculo "+(project.siteObstacles.length+1),xMm:null,yMm:null,widthMm:null,depthMm:null}]});};
+  const addEnvelope=(kind:MobileEnvelope["kind"])=>{if(!project)return;const label=kind==="load_unit"?"Unidad de carga":"Equipo de manutención";save({...project,mobileEnvelopes:[...project.mobileEnvelopes,{id:crypto.randomUUID(),name:label+" "+(project.mobileEnvelopes.filter(x=>x.kind===kind).length+1),kind,xMm:null,yMm:null,widthMm:null,depthMm:null,angleDeg:null,source:""}]});};
   if(!project||!rack)return <main className="apr-page"><div className="apr-topbar"><Link href="/proyecto-apr"><ArrowLeft size={16}/> Volver a Proyecto APR</Link><span>IMPLANTACIÓN APR · 0.5</span></div><section className="apr-panel"><h1>Implantación de nave</h1><p>{message}</p><Link href="/proyecto-apr">Abrir Proyecto APR</Link></section></main>;
   const w=project.warehouse.internalWidthMm,l=project.warehouse.internalLengthMm;
   const drawable=w!==null&&l!==null&&w>0&&l>0;
