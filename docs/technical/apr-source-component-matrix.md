@@ -1,6 +1,6 @@
 # Matriz de trazabilidad de fuentes por componente APR
 
-**Estado:** revisión documental inicial sobre los archivos disponibles en `NORMATIVA.zip` y los índices de biblioteca consultados el 27-12-2026.  
+**Estado:** identificación documental preliminar a partir del inventario de `NORMATIVA.zip` y los índices de biblioteca consultados el 27-12-2026; no equivale a lectura exhaustiva página a página de todos los originales.  
 **Ámbito:** paletización convencional (APR), como primera familia de referencia.  
 **Naturaleza:** matriz de procedencia y brechas. No es una validación de producto, una interpretación normativa definitiva ni una autorización para calcular.
 
@@ -8,7 +8,7 @@
 
 ## 1. Resultado ejecutivo
 
-La revisión de los documentos primarios localizados permite reconocer familias y componentes APR y, en algunos casos, localizar apartados concretos. La documentación más útil para iniciar la estructura de datos es:
+La identificación de los documentos permite reconocer familias y componentes APR. Los apartados concretos indicados en esta matriz proceden del examen selectivo disponible; la lectura íntegra y la comprobación visual de cada original siguen pendientes cuando así se indique. La documentación más útil para iniciar la estructura de datos es:
 
 - **Mecalux, catálogo APR, 44 páginas:** identifica bastidores, largueros, pies, placas de nivelación, anclajes, protecciones, refuerzos y criterios de configuración. Es un catálogo de sistema, no una memoria de cálculo de una instalación concreta.
 - **Esnova, catálogo de rack paletizado, 20 páginas:** sirve como identificación comercial de la familia; la extracción de texto del PDF está parcialmente codificada y no permite atribuir características técnicas concretas sin inspección visual de las páginas y documentación complementaria.
