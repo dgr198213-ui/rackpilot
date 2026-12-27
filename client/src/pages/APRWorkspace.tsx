@@ -61,7 +61,7 @@ function isProjectData(value: unknown): value is Project {
         isText(rack.manufacturer) && isText(rack.family) && isText(rack.model) &&
         isNullableNumber(rack.overallHeightMm) && isNullableNumber(rack.frameDepthMm) &&
         isNullableNumber(rack.bayCount) && Array.isArray(rack.levels) &&
-        rack.levels.every(isLevel) &&
+        rack.levels.length > 0 && rack.levels.every(isLevel) &&
         ["unknown", "documented", "pending_review"].includes(String(rack.anchorageStatus))) ||
       !Array.isArray(value.assumptions) || !value.assumptions.every(isText) ||
       !Array.isArray(value.validationIssues) ||
