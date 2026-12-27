@@ -59,7 +59,7 @@ La primera base del espacio APR permite registrar localmente:
 - Comparación geométrica entre anchura declarada y requisito introducido; detección de intersecciones de pasillos con racks y obstáculos. No equivale a validación normativa ni de maniobrabilidad.
 - Campos pendientes de completar.
 - Guardado local con aviso ante errores, importación y exportación JSON.
-- Generación de un expediente preliminar imprimible desde el navegador y guardable como PDF, con identificación, almacén, unidades de carga, configuración, operación, pendientes y revisión requerida por ingeniería.
+- Generación de un expediente preliminar imprimible desde el navegador y guardable como PDF, con identificación, almacén, unidades de carga, configuración, vistas APR, plano general de implantación, tablas de obstáculos, equipos y zonas operativas, fuentes, pendientes y revisión requerida por ingeniería.
 - Selección de fabricantes APR desde el catálogo compartido, con captura de familia y modelo exactos.
 - Registro de referencias técnicas por componente: código, documento, revisión, página/tabla, URL o ruta y estado de revisión.
 - Despiece técnico preliminar editable: puntales, diagonales, largueros, conectores, placas base, anclajes, protecciones, accesorios y otros elementos.
@@ -69,7 +69,7 @@ La primera base del espacio APR permite registrar localmente:
 - Migración automática secuencial de proyectos APR 0.1.0 a 0.7.0, conservando los datos anteriores y dejando vacíos los nuevos campos no conocidos.
 - Copia local de recuperación cuando se detecta un JSON guardado incompatible.
 
-El expediente exportado se considera documentación de diseño preliminar para revisión; no acredita el cálculo resistente ni la conformidad del sistema. El registro documental por componente está disponible como captura manual. La asociación automática de parámetros, capacidades y tablas del fabricante sigue pendiente y no se realiza en esta fase.
+El expediente exportado incluye el plano general de implantación cuando existen dimensiones interiores positivas de nave. El plano usa escala uniforme ajustada al formato, conserva las orientaciones y coordenadas declaradas y acompaña el dibujo con tablas de obstáculos, objetos móviles y zonas operativas. Las geometrías incompletas se listan como pendientes y no se dibujan. El expediente se considera documentación de diseño preliminar para revisión; no acredita el cálculo resistente ni la conformidad del sistema. El registro documental por componente está disponible como captura manual. La asociación automática de parámetros, capacidades y tablas del fabricante sigue pendiente y no se realiza en esta fase.
 
 APR-0 es una fase de **definición y captura de datos**. No calcula resistencia, no valida una configuración estructural y no emite declaraciones de conformidad ni certificados de aptitud para uso. La pantalla permite gestionar múltiples unidades de carga, niveles, alineaciones y bahías. Las vistas SVG muestran las alineaciones por separado y generan alzados frontales por alineación. Las proporciones se calculan solo cuando existen las dimensiones necesarias; de lo contrario se indica que el esquema no está a escala. La vista de bastidor relaciona los componentes registrados con su trazabilidad documental, pero no asigna posiciones 3D inexistentes. No dibuja diagonales sin geometría documentada ni representa perfiles, uniones, placas base o anclajes. Los proyectos JSON de los esquemas 0.1.0 y 0.2.0 se migran al esquema 0.3.0 al importarlos o cargarlos localmente. La migración conserva los datos previos y no inventa identificadores de fabricante ni referencias documentales.
 
@@ -107,7 +107,7 @@ La aplicación está concebida como herramienta de apoyo al trabajo técnico. No
 La evolución se plantea de forma incremental:
 
 1. **Definición del proyecto y datos (APR-0):** identificación, geometría, unidades de carga, configuración inicial, persistencia e intercambio JSON.
-2. **Implantación preliminar (modelo 0.6.0):** coordenadas explícitas de alineaciones, obstáculos y envolventes estáticas de unidades de carga/equipos, con detección básica de intersecciones. No calcula trayectorias, radios de giro, pasillos mínimos, tolerancias ni holguras normativas.
+2. **Implantación preliminar (modelo 0.7.0):** coordenadas explícitas de alineaciones, obstáculos, envolventes estáticas de unidades de carga/equipos y zonas operativas, con detección geométrica básica y salida al expediente imprimible. No calcula trayectorias, radios de giro, pasillos mínimos, tolerancias ni holguras normativas.
 3. **Catálogo técnico:** incorporación controlada de datos de fabricantes con procedencia y revisión.
 4. **Modelo de acciones:** definición documentada de acciones, hipótesis y combinaciones aplicables.
 5. **Verificaciones estructurales:** implementación por tipología, con métodos, parámetros y límites de aplicación trazables.
