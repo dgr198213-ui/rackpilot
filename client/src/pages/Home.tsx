@@ -23,13 +23,13 @@ const routes = [
   ["Software", "/software-diseno-almacenes"],
 ] as const;
 const descriptions: Record<string, { title: string; description: string }> = {
-  "/": { title: "RackPilot | Diseño inteligente de racks y almacenes", description: "Explore tipos de racks, calcule posiciones de pallets y planee layouts de almacén. Herramientas y guías prácticas para diseñar con más claridad." },
+  "/": { title: "RackPilot | Diseño inteligente de racks y almacenes", description: "Explore tipos de racks, calcule posiciones de palés y planee layouts de almacén. Herramientas y guías prácticas para diseñar con más claridad." },
   "/proyecto-apr": { title: "Proyecto APR | RackPilot", description: "Espacio local para estructurar proyectos de paletización convencional, guardar datos y exportar JSON." },
   "/implantacion-apr": { title: "Implantación de nave APR | RackPilot", description: "Posicione alineaciones APR con coordenadas explícitas, registre obstáculos y revise solapes geométricos preliminares." },
   "/catalogo": { title: "Catálogo de fabricantes y documentación | RackPilot", description: "Directorio de fabricantes de sistemas de almacenaje y referencias documentales técnicas." },
-  "/calculadora": { title: "Calculadora de racks y posiciones de pallet | RackPilot", description: "Estime posiciones de pallet según las dimensiones del almacén, altura, tipo de rack y montacargas. Una primera referencia para planear layouts." },
+  "/calculadora": { title: "Calculadora de racks y posiciones de pallet | RackPilot", description: "Estime posiciones de pallet según las dimensiones del almacén, altura, tipo de rack y carretilla elevadora. Una primera referencia para planear layouts." },
   "/tipos-de-racks": { title: "Tipos de racks para almacén: guía práctica | RackPilot", description: "Compare rack selectivo, drive-in, push-back, pallet flow y cantilever: cómo funcionan, cuándo considerarlos y qué validar en el diseño." },
-  "/capacidad-de-carga": { title: "Tamaños, especificaciones y capacidad de racks | RackPilot", description: "Guía de tamaños de racks para pallets, especificaciones y capacidad de carga. Aprende qué datos revisar con el fabricante antes de diseñar." },
+  "/capacidad-de-carga": { title: "Tamaños, especificaciones y capacidad de racks | RackPilot", description: "Guía de tamaños de racks para palés, especificaciones y capacidad de carga. Aprende qué datos revisar con el fabricante antes de diseñar." },
   "/layouts": { title: "Layouts de racks para almacenes: ejemplos | RackPilot", description: "Explore ejemplos ilustrativos de layout de racks de almacén y los factores de flujo, pasillos y acceso que conviene resolver antes del montaje." },
   "/software-diseno-almacenes": { title: "Software de diseño y layout de almacenes | RackPilot", description: "Qué evaluar en un warehouse design software: diseño de racks, layout de almacén, optimización, cálculo de posiciones y documentación." },
 };
@@ -48,8 +48,23 @@ function usePageMeta(path: string) {
   }, [path]);
 }
 
-function SiteLink({ href, children, ...props }: ComponentProps<"a">) {
-  return <a href={sitePath(href || "/")} {...props}>{children}</a>;
+function SiteLink({ href, children, onClick, target, ...props }: ComponentProps<"a"> & { href: string }) {
+  const [, navigate] = useLocation();
+  const handleClick: NonNullable<ComponentProps<"a">["onClick"]> = (event) => {
+    onClick?.(event);
+    if (
+      event.defaultPrevented ||
+      event.button !== 0 ||
+      event.metaKey ||
+      event.ctrlKey ||
+      event.shiftKey ||
+      event.altKey ||
+      (target && target !== "_self")
+    ) return;
+    event.preventDefault();
+    navigate(href);
+  };
+  return <a href={sitePath(href)} target={target} onClick={handleClick} {...props}>{children}</a>;
 }
 function Brand() {
   return <SiteLink className="brand" href="/" aria-label="RackPilot, inicio"><span className="brand-mark"><span /><span /><i /></span><span>rackpilot<span className="brand-period">.</span></span></SiteLink>;
@@ -78,7 +93,7 @@ function HomePage() {
     <section className="hero container"><div className="hero-copy"><span className="eyebrow"><i className="pulse-dot"/> DISEÑO DE RACKS, SIN VUELTAS</span><h1>Cada metro cuenta.<br/><em>Cada posición</em> también.</h1><p className="hero-lede">Pase de las dimensiones de su almacén a una primera idea de layout. Explore sistemas de rack y estime posiciones de pallet en minutos.</p><div className="hero-actions"><ButtonLink href="/calculadora">Calcular posiciones</ButtonLink><ButtonLink href="/tipos-de-racks" secondary>Explorar tipos de rack</ButtonLink></div><div className="hero-note"><ShieldCheck size={16}/> Estimaciones preliminares. Diseñado para iniciar una conversación técnica.</div></div>
       <div className="hero-visual"><div className="hero-image-frame"><img src={`${import.meta.env.BASE_URL}warehouse-hero.svg`} alt="Visualización conceptual de un almacén con filas de racks para pallets"/><div className="visual-overlay"><span className="overlay-label"><span className="overlay-dot"/> VISTA DE LAYOUT</span><span className="overlay-scale">30.0 m <i/> 60.0 m</span></div></div><div className="hero-stamp"><div className="stamp-icon"><Ruler size={18}/></div><div><b>De plano a posibilidad</b><span>Empiece con sus medidas</span></div><ArrowUpRight size={16}/></div><span className="hero-index">01 / 05 — PLANEAR</span></div>
     </section>
-    <section className="proof-strip"><div className="container proof-inner"><span>PARA QUIENES DISEÑAN Y EQUIPAN ALMACENES</span><div><b>Distribuidores</b><i/><b>Instaladores</b><i/><b>Operaciones</b><i/><b>Planeación</b></div></div></section>
+    <section className="proof-strip"><div className="container proof-inner"><span>PARA QUIENES DISEÑAN Y EQUIPAN ALMACENES</span><div><b>Distribuidores</b><i/><b>Instaladores</b><i/><b>Operaciones</b><i/><b>Planificación</b></div></div></section>
     <section className="section container intro-section"><SectionHeading kicker="UN BUEN LAYOUT EMPIEZA CON DATOS CLAROS" title="Diseñe primero.\nCotice con más contexto." text="RackPilot reúne herramientas prácticas para explorar tamaños de racks, capacidad y distribución del almacén antes de pasar al plano definitivo."/><div className="intro-art"><RackMark/><div className="art-tag"><span>01</span> PLANTA ESQUEMÁTICA</div></div></section>
     <section className="section tools-section"><div className="container"><SectionHeading kicker="UN PUNTO DE PARTIDA PARA SU PROYECTO" title="Una pregunta técnica,\nuna herramienta para avanzar."/><div className="tool-grid"><SiteLink className="tool-card tool-card-featured" href="/calculadora"><div className="tool-card-top"><span>01 / CALCULAR</span><span className="tool-icon"><Ruler/></span></div><div className="tool-card-bottom"><h3>¿Cuántas posiciones caben?</h3><p>Pruebe dimensiones, alturas, rack y montacargas con una calculadora preliminar de posiciones de pallet.</p><span className="card-link">Abrir calculadora <ArrowRight size={16}/></span></div></SiteLink><SiteLink className="tool-card" href="/tipos-de-racks"><div className="tool-card-top"><span>02 / COMPARAR</span><span className="tool-icon"><Layers3/></span></div><div className="tool-card-bottom"><h3>¿Qué sistema de rack elegir?</h3><p>Compare rack selectivo, drive-in, push-back, pallet flow y cantilever.</p><span className="card-link">Ver tipos de racks <ArrowRight size={16}/></span></div></SiteLink><SiteLink className="tool-card" href="/capacidad-de-carga"><div className="tool-card-top"><span>03 / VALIDAR</span><span className="tool-icon"><ShieldCheck/></span></div><div className="tool-card-bottom"><h3>¿Qué especificaciones importan?</h3><p>Revise capacidad de carga, medidas y los datos que debe confirmar con el fabricante.</p><span className="card-link">Leer la guía <ArrowRight size={16}/></span></div></SiteLink></div></div></section>
     <section className="section audience-section container"><div><span className="eyebrow">MÁS CLARIDAD EN CADA CONVERSACIÓN</span><h2>Hecho para mover<br/>el proyecto adelante.</h2><p>Las buenas decisiones de almacenamiento empiezan por entender el espacio, la carga y la operación.</p></div><div className="audience-list"><div><span>01</span><div><h3>Para distribuidores e instaladores</h3><p>Explique opciones de layout con una conversación visual y ordenada.</p></div><ArrowUpRight/></div><div><span>02</span><div><h3>Para fabricantes de racks</h3><p>Conecte el tipo de producto con el uso, las medidas y la operación.</p></div><ArrowUpRight/></div><div><span>03</span><div><h3>Para operaciones de almacén</h3><p>Empiece a explorar capacidad, pasillos y densidad de almacenamiento.</p></div><ArrowUpRight/></div></div></section>
