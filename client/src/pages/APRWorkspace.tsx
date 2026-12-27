@@ -235,7 +235,7 @@ export default function APRWorkspace() {
     if (!file) return;
     try {
       const parsed: unknown = migrateProjectData(JSON.parse(await file.text()));
-      if (!isProjectData(parsed)) throw new Error("El archivo no cumple el esquema APR 0.2.0 ni un esquema anterior compatible. No se han modificado los datos actuales.");
+      if (!isProjectData(parsed)) throw new Error("El archivo no cumple el esquema APR 0.5.0 ni un esquema anterior compatible. No se han modificado los datos actuales.");
       setProject(parsed); alert("Proyecto importado y guardado localmente.");
     } catch (error) { alert(error instanceof Error ? error.message : "No se pudo importar el archivo."); }
     if (fileRef.current) fileRef.current.value = "";
