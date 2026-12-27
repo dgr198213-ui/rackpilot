@@ -42,7 +42,7 @@ La lista expresa el alcance previsto de la plataforma, no significa que todos lo
 - Catálogo documental consultable en `/catalogo`, con búsqueda, filtro por sistema y enlaces de referencia a fabricantes y documentos.
 - La calculadora general existente ofrece estimaciones preliminares y no constituye un cálculo estructural.
 
-### Espacio de trabajo APR — fase APR-0 / modelo 0.5.0
+### Espacio de trabajo APR — fase APR-0 / modelo 0.6.0
 
 La primera base del espacio APR permite registrar localmente:
 
@@ -64,7 +64,7 @@ La primera base del espacio APR permite registrar localmente:
 - Registro por elemento de código, descripción, modelo, cantidad, unidad, origen de cantidad, ubicación, notas y referencia documental vinculada.
 - Propuesta geométrica preliminar de puntales y largueros mediante la regla explícita RP-GEO-APR-01; se genera solo cuando el usuario la solicita, conserva componentes manuales y requiere revisión frente a la configuración real.
 - Migración automática de proyectos 0.3.0 al esquema 0.4.0, añadiendo un despiece vacío sin inventar componentes ni cantidades.
-- Migración automática secuencial de proyectos APR 0.1.0 a 0.5.0, conservando los datos anteriores y dejando vacíos los nuevos campos no conocidos.
+- Migración automática secuencial de proyectos APR 0.1.0 a 0.6.0, conservando los datos anteriores y dejando vacíos los nuevos campos no conocidos.
 - Copia local de recuperación cuando se detecta un JSON guardado incompatible.
 
 El expediente exportado se considera documentación de diseño preliminar para revisión; no acredita el cálculo resistente ni la conformidad del sistema. El registro documental por componente está disponible como captura manual. La asociación automática de parámetros, capacidades y tablas del fabricante sigue pendiente y no se realiza en esta fase.
@@ -105,7 +105,7 @@ La aplicación está concebida como herramienta de apoyo al trabajo técnico. No
 La evolución se plantea de forma incremental:
 
 1. **Definición del proyecto y datos (APR-0):** identificación, geometría, unidades de carga, configuración inicial, persistencia e intercambio JSON.
-2. **Implantación preliminar (modelo 0.5.0):** coordenadas explícitas de alineaciones, huellas exteriores declaradas, obstáculos rectangulares y detección básica de solapes y límites de nave. No aplica pasillos mínimos, tolerancias ni holguras normativas.
+2. **Implantación preliminar (modelo 0.6.0):** coordenadas explícitas de alineaciones, obstáculos y envolventes estáticas de unidades de carga/equipos, con detección básica de intersecciones. No calcula trayectorias, radios de giro, pasillos mínimos, tolerancias ni holguras normativas.
 3. **Catálogo técnico:** incorporación controlada de datos de fabricantes con procedencia y revisión.
 4. **Modelo de acciones:** definición documentada de acciones, hipótesis y combinaciones aplicables.
 5. **Verificaciones estructurales:** implementación por tipología, con métodos, parámetros y límites de aplicación trazables.
@@ -127,7 +127,8 @@ La ruta `/catalogo` presenta el directorio inicial de fabricantes y entidades, p
 - `docs/technical/apr-data-model-0.3.md` — selección de fabricantes y referencias técnicas por componente.
 - `docs/technical/apr-data-model-0.4.md` — despiece preliminar, cantidades estimadas/manuales y migración de esquema.
 - `docs/technical/apr-data-model-0.5.md` — coordenadas de implantación, huellas exteriores explícitas, obstáculos y alcance de detección geométrica.
-- `docs/technical/apr-implantation-specification.md` — sistema de referencia, representación de planta y límites de las comprobaciones.
+- `docs/technical/apr-data-model-0.6.md` — envolventes estáticas de unidades de carga y equipos de manutención.
+- `docs/technical/apr-implantation-specification.md` — sistema de referencia, representación de planta y límites de las comprobaciones, incluida la envolvente móvil estática.
 - `docs/technical/apr-drawings-specification.md` — alcance, reglas de escala y limitaciones de las vistas SVG APR y del bastidor isométrico.
 - `docs/technical/library-catalogue-baseline.md` — directorio documental de fabricantes, taxonomía de sistemas, documentos y reglas de importación.
 
