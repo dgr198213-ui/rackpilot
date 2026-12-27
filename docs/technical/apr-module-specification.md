@@ -51,8 +51,9 @@
 
 ### APR-0 — Modelo geométrico y de datos
 - Unidades coherentes y validación de entradas.
-- Modelo de proyecto con varias unidades de carga y varios niveles en la configuración APR inicial.
-- Captura de datos de una configuración APR; la gestión de múltiples bastidores y bahías queda para la siguiente iteración.
+- Modelo de proyecto con varias unidades de carga, niveles, alineaciones y bahías editables.
+- Esquema organizativo de bahías en planta, sin escala ni valor de plano de montaje.
+- Migración controlada de proyectos JSON 0.1.0 a 0.2.0.
 - Esquema visual 2D preliminar.
 - Persistencia local, recuperación best-effort de JSON incompatible e importación/exportación del proyecto.
 - Sin declaración de capacidad estructural.

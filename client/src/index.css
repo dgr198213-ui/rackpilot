@@ -53,3 +53,21 @@
 .apr-footer button{color:#9a533a}
 @media(max-width:760px){.apr-page{padding:18px 16px 45px}.apr-heading{display:block;padding:32px 0 20px}.apr-actions{margin-top:18px}.apr-actions button{flex:1;justify-content:center}.apr-grid,.apr-grid.three{grid-template-columns:1fr 1fr}.apr-panel{padding:17px}.apr-review-foot,.apr-footer{display:block}.apr-footer span{display:block;margin-top:10px}}
 @media(max-width:480px){.apr-grid,.apr-grid.three{grid-template-columns:1fr}.apr-status{gap:9px;flex-direction:column}.apr-topbar>span{font-size:8px}.apr-actions button{font-size:9px;padding:9px 7px}}
+
+.apr-subsection{padding:0 0 15px;border-bottom:1px solid #e8e9e2;margin-bottom:12px}
+.apr-subtitle{display:flex;align-items:center;justify-content:space-between;gap:12px}
+.apr-subtitle button,.apr-bay-editor button{border:1px solid #d8dcd3;background:#fffefa;color:#8b5a43;padding:6px 9px;border-radius:2px;font:9px Manrope,sans-serif;cursor:pointer}
+.apr-subtitle button:disabled,.apr-bay-editor button:disabled{opacity:.4;cursor:not-allowed}
+.apr-bay-list{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin-top:12px}
+.apr-bay-editor{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr) auto;align-items:end;gap:9px;padding:12px;background:#f7f7f2;border:1px solid #e5e7df}
+.apr-geometry{margin-top:24px;padding:18px;background:#f1f3ed;border:1px solid #dfe4da}
+.apr-geometry h3{margin:0 0 15px;font-size:12px}
+.apr-plan-row{display:grid;grid-template-columns:130px minmax(0,1fr);gap:12px;align-items:center;margin:10px 0}
+.apr-plan-row>b{font:10px Manrope,sans-serif;color:#506054}
+.apr-plan-row>div{display:grid;grid-template-columns:repeat(auto-fit,minmax(70px,1fr));gap:3px;min-width:0}
+.apr-plan-row>div>span{display:flex;flex-direction:column;justify-content:center;min-height:54px;padding:7px;background:#dfe7dc;border:1px solid #aebdae;text-align:center;min-width:0}
+.apr-plan-row strong{font-size:9px;overflow-wrap:anywhere}
+.apr-plan-row small{margin-top:5px;font:8px var(--mono);color:#66776a}
+.apr-geometry>p{margin:15px 0 0;font-size:9px;line-height:1.5;color:#788176}
+.apr-field input[readonly]{background:#f0f2ec;color:#536456}
+@media(max-width:600px){.apr-bay-list{grid-template-columns:1fr}.apr-bay-editor{grid-template-columns:1fr 1fr}.apr-bay-editor button{grid-column:1/-1}.apr-plan-row{grid-template-columns:1fr;gap:5px}}

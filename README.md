@@ -48,8 +48,9 @@ La primera base del espacio APR permite registrar localmente:
 - Identificación del proyecto, cliente y emplazamiento.
 - Geometría general del almacén.
 - Una o varias unidades de carga, con dimensiones y masa independientes.
-- Una configuración APR inicial y sus parámetros básicos.
+- Una configuración APR inicial con varias alineaciones y bahías editables.
 - Varios niveles de carga en la configuración APR inicial.
+- Esquema de distribución de bahías en planta (representación organizativa, no a escala).
 - Condiciones de operación y estado de los anclajes.
 - Equipo de manutención, pasillo y perfil de operación.
 - Estado de los anclajes.
@@ -57,7 +58,7 @@ La primera base del espacio APR permite registrar localmente:
 - Guardado local con aviso ante errores, importación y exportación JSON.
 - Copia local de recuperación cuando se detecta un JSON guardado incompatible.
 
-APR-0 es una fase de **definición y captura de datos**. No calcula resistencia, no valida una configuración estructural y no emite declaraciones de conformidad ni certificados de aptitud para uso. La gestión de múltiples unidades de carga y niveles ya está disponible en la pantalla APR-0. La gestión completa de múltiples bastidores/bahías y las vistas de planta, alzado y despiece siguen pendientes.
+APR-0 es una fase de **definición y captura de datos**. No calcula resistencia, no valida una configuración estructural y no emite declaraciones de conformidad ni certificados de aptitud para uso. La pantalla permite gestionar múltiples unidades de carga, niveles, alineaciones y bahías. El esquema en planta es únicamente organizativo y no está a escala. La representación dimensional de planta/alzado, los bastidores detallados, los componentes y el despiece siguen pendientes. Los proyectos JSON del esquema 0.1.0 se migran al esquema 0.2.0 al importarlos o cargarlos localmente.
 
 ## Criterios de rigor técnico y trazabilidad
 

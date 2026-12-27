@@ -1,6 +1,6 @@
 # Modelo de datos del módulo APR
 
-**Estado:** propuesta de dominio para APR-0; no implementa ni valida cálculo estructural.  
+**Estado:** propuesta de dominio para APR-0; el espacio de trabajo implementa una primera gestión de alineaciones y bahías; no implementa ni valida cálculo estructural.  
 **Relación:** complementa `apr-module-specification.md` y `source-register-and-traceability.md`.
 
 ## 1. Objetivo del modelo
@@ -189,14 +189,21 @@ Para APR-0 se recomienda persistencia local en el navegador y exportación/impor
 
 No guardar originales de normas, catálogos con derechos restringidos ni credenciales en el repositorio público. La aplicación puede guardar metadatos y referencias privadas, siempre que no exponga rutas locales ni información sensible.
 
-## 9. Estado funcional observado en la primera pantalla APR-0
+## 9. Estado funcional observado en la pantalla APR-0
 
 - La interfaz permite mantener varias unidades de carga con dimensiones y masa independientes.
 - La configuración APR inicial permite registrar varios niveles de carga.
-- La pantalla aún no permite modelar visualmente varias alineaciones, bastidores y bahías; las entidades completas del modelo siguen siendo objetivo de evolución.
+- La pantalla permite varias alineaciones y bahías con luz libre editable; la vista actual es un esquema organizativo no dimensional, no un plano a escala.
 - La persistencia es local al navegador. Si un JSON guardado no supera la validación, se intenta conservar el contenido original en una clave local de recuperación antes de iniciar un proyecto vacío.
 
-## 10. Criterios de aceptación APR-0
+## 10. Migración de esquema
+
+- El esquema 0.2.0 incorpora `rows[]` dentro de cada configuración APR y `bays[]` dentro de cada alineación.
+- Cada bahía tiene ID, nombre y `clearWidthMm`, que permanece nulo hasta disponer del dato.
+- Los proyectos 0.1.0 se migran creando una alineación y el número de bahías indicado previamente; las luces quedan pendientes, nunca se inventan.
+- La migración no modifica el JSON original exportado por el usuario; la versión migrada se guarda en el almacenamiento local al cargarse.
+
+## 11. Criterios de aceptación APR-0
 
 - Un proyecto nuevo se crea, edita, guarda, exporta y vuelve a importar.
 - El esquema JSON incluye versión y validación automática.
