@@ -23,14 +23,67 @@ const blankProject = (): Project => ({
   assumptions: [], validationIssues: [], checkRuns: []
 });
 const STORAGE_KEY = "rackpilot.apr.project.v1";
+
+function isRecord(value: unknown): value is Record<string, unknown> {
+  return typeof value === "object" && value !== null && !Array.isArray(value);
+}
+function isNullableNumber(value: unknown): boolean {
+  return value === null || (typeof value === "number" && Number.isFinite(value));
+}
+function isText(value: unknown): value is string { return typeof value === "string"; }
+function isLoadUnit(value: unknown): value is LoadUnit {
+  return isRecord(value) && isText(value.id) && isText(value.name) &&
+    isNullableNumber(value.widthMm) && isNullableNumber(value.depthMm) &&
+    isNullableNumber(value.heightMm) && isNullableNumber(value.massKg);
+}
+function isLevel(value: unknown): value is Level {
+  return isRecord(value) && isText(value.id) && isNullableNumber(value.elevationMm) &&
+    isNullableNumber(value.beamLengthMm) && isNullableNumber(value.pallets);
+}
+function isProjectData(value: unknown): value is Project {
+  if (!isRecord(value) || value.schemaVersion !== "0.1.0" || !isRecord(value.app) ||
+      value.app.name !== "RackPilot" || !isText(value.app.version) ||
+      !isRecord(value.project) || !isText(value.project.id) || !isText(value.project.name) ||
+      !isText(value.project.reference) || !isText(value.project.client) ||
+      !isText(value.project.location) || typeof value.project.revision !== "number" ||
+      value.project.status !== "draft" || !isRecord(value.warehouse) ||
+      !isNullableNumber(value.warehouse.internalWidthMm) ||
+      !isNullableNumber(value.warehouse.internalLengthMm) ||
+      !isNullableNumber(value.warehouse.clearHeightMm) ||
+      !Array.isArray(value.loadUnits) || !value.loadUnits.every(isLoadUnit) ||
+      !isRecord(value.operatingConditions) ||
+      !isText(value.operatingConditions.handlingEquipment) ||
+      !isNullableNumber(value.operatingConditions.aisleRequirementMm) ||
+      !isText(value.operatingConditions.operationProfile) ||
+      !Array.isArray(value.rackConfigurations) ||
+      !value.rackConfigurations.every((rack) => isRecord(rack) &&
+        isText(rack.id) && rack.systemType === "APR" &&
+        isText(rack.manufacturer) && isText(rack.family) && isText(rack.model) &&
+        isNullableNumber(rack.overallHeightMm) && isNullableNumber(rack.frameDepthMm) &&
+        isNullableNumber(rack.bayCount) && Array.isArray(rack.levels) &&
+        rack.levels.every(isLevel) &&
+        ["unknown", "documented", "pending_review"].includes(String(rack.anchorageStatus))) ||
+      !Array.isArray(value.assumptions) || !value.assumptions.every(isText) ||
+      !Array.isArray(value.validationIssues) ||
+      !value.validationIssues.every((issue) => isRecord(issue) && isText(issue.code) &&
+        ["blocking", "warning"].includes(String(issue.severity)) && isText(issue.message)) ||
+      !Array.isArray(value.checkRuns) || value.checkRuns.length !== 0) return false;
+  return true;
+}
+function loadSavedProject(): Project {
+  try {
+    const raw = localStorage.getItem(STORAGE_KEY);
+    if (!raw) return blankProject();
+    const parsed: unknown = JSON.parse(raw);
+    return isProjectData(parsed) ? parsed : blankProject();
+  } catch { return blankProject(); }
+}
 function numeric(value: string): number | null { if (!value.trim()) return null; const n = Number(value); return Number.isFinite(n) ? n : null; }
 function NumberField({ label, unit, value, onChange }: { label: string; unit: string; value: number | null; onChange: (v: number | null) => void }) {
   return <label className="apr-field"><span>{label}</span><div><input type="number" min="0" step="any" value={value ?? ""} onChange={e => onChange(numeric(e.target.value))} placeholder="Sin definir"/><small>{unit}</small></div></label>;
 }
 export default function APRWorkspace() {
-  const [project, setProject] = useState<Project>(() => {
-    try { const saved = localStorage.getItem(STORAGE_KEY); return saved ? JSON.parse(saved) as Project : blankProject(); } catch { return blankProject(); }
-  });
+  const [project, setProject] = useState<Project>(loadSavedProject);
   const [savedAt, setSavedAt] = useState<string>("");
   const fileRef = useRef<HTMLInputElement>(null);
   useEffect(() => { localStorage.setItem(STORAGE_KEY, JSON.stringify(project)); setSavedAt(new Date().toLocaleTimeString()); }, [project]);
@@ -53,8 +106,8 @@ export default function APRWorkspace() {
   const importJson = async (file?: File) => {
     if (!file) return;
     try {
-      const parsed = JSON.parse(await file.text()) as Project;
-      if (parsed.schemaVersion !== "0.1.0" || !parsed.project || !parsed.warehouse || !Array.isArray(parsed.rackConfigurations)) throw new Error("Formato no compatible.");
+      const parsed: unknown = JSON.parse(await file.text());
+      if (!isProjectData(parsed)) throw new Error("El archivo no cumple el esquema APR 0.1.0 o contiene campos incompatibles. No se han modificado los datos actuales.");
       setProject(parsed); alert("Proyecto importado y guardado localmente.");
     } catch (error) { alert(error instanceof Error ? error.message : "No se pudo importar el archivo."); }
     if (fileRef.current) fileRef.current.value = "";
