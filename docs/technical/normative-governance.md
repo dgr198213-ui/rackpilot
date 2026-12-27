@@ -27,7 +27,7 @@ El inventario documental inicial incluye referencias a:
 - UNE 58014: validación para el uso de sistemas de almacenamiento.
 - Eurocódigos y legislación española/europea que resulten aplicables al caso.
 
-**Importante:** esta lista es un inventario de trabajo, no una confirmación de vigencia, edición, aplicabilidad ni obligatoriedad. Antes de implementar una regla se debe verificar el catálogo oficial, edición, modificaciones, sustituciones, ámbito y fecha de aplicación. No se deben copiar límites numéricos de resúmenes o documentos secundarios.
+**Importante:** esta lista es un inventario de trabajo, no una confirmación de vigencia, aplicabilidad ni obligatoriedad. El archivo documental entregado contiene una copia UNE-EN 15512:2021+A1 (octubre de 2024), UNE-EN 15629 (septiembre de 2009), UNE 58013 (marzo de 2016), UNE 58014 (abril de 2025) y UNE-EN 15635 (marzo de 2010). La UNE-EN 15620 aparece citada en el índice y compendio, pero no se ha localizado su PDF primario en NORMATIVA.zip. Ver el inventario detallado en `normative-library-inventory.md`. Antes de implementar una regla se debe verificar el catálogo oficial, edición, modificaciones, sustituciones, ámbito y fecha de aplicación. No se deben copiar límites numéricos de resúmenes o documentos secundarios.
 
 ## 3. Registro de cada requisito
 
