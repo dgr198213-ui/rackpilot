@@ -162,7 +162,7 @@ export default function APRWorkspace() {
     const url = URL.createObjectURL(blob); const a = document.createElement("a"); a.href = url; a.download = `${(project.project.reference || project.project.name || "rackpilot-apr").replace(/[^a-z0-9-_]+/gi, "-")}.json`; a.click(); URL.revokeObjectURL(url);
   };
   const exportDossier = () => {
-    const escapeHtml = (value: unknown) => String(value ?? "").replace(/[&<>"']/g, char => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[char] || char));
+    const escapeHtml = (value: unknown) => String(value ?? "").replace(/[&<>"']/g, char => { const entities: Record<string, string> = { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }; return entities[char] ?? char; });
     const format = (value: number | null, unit: string) => value === null ? "Pendiente" : `${new Intl.NumberFormat("es-ES").format(value)} ${unit}`;
     const rows = rack.rows.map(row => `<tr><td>${escapeHtml(row.name)}</td><td>${row.bays.map(bay => escapeHtml(bay.name)).join(", ")}</td><td>${row.bays.map(bay => format(bay.clearWidthMm, "mm")).join(" / ")}</td></tr>`).join("");
     const levels = rack.levels.map((level, index) => `<tr><td>${index + 1}</td><td>${format(level.elevationMm, "mm")}</td><td>${format(level.beamLengthMm, "mm")}</td><td>${format(level.pallets, "palets")}</td></tr>`).join("");
