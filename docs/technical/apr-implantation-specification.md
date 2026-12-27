@@ -1,4 +1,4 @@
-# Especificación de implantación APR — versión 0.5.0
+# Especificación de implantación APR — versión 0.6.0
 
 ## Propósito
 
@@ -32,7 +32,15 @@ La detección de solapes usa intersección de polígonos rectangulares mediante 
 
 No se aplican holguras, márgenes, anchos de pasillo ni tolerancias implícitas. El campo de requisito de pasillo del proyecto se conserva como dato aportado, pero todavía no se contrasta geométricamente contra una anchura medida entre alineaciones. No se declara que una implantación sea operativa o conforme porque no se detecten solapes. Los obstáculos solo representan lo que el usuario haya introducido.
 
-## Envolventes estáticas de objetos móviles (0.6.0)\n\nLa implantación admite objetos situados de tipo unidad de carga o equipo de manutención. Cada objeto requiere coordenadas, orientación, anchura, profundidad y referencia de procedencia. Se dibuja como huella rectangular estática.\n\nLas comprobaciones comparan estas huellas con obstáculos y entre sí. Para equipos de manutención se comprueba además la intersección con huellas completas de alineaciones. Las unidades de carga no se comparan con la huella general del rack, ya que pueden estar depositadas dentro del sistema y no existe todavía geometría de hueco individual asociada a cada carga.\n\nLa envolvente declarada no representa una trayectoria, radio de giro, barrido de mástil, desplazamiento de horquillas ni volumen dinámico. No se infieren dimensiones desde el nombre comercial del equipo.\n\n## Evolución pendiente
+## Envolventes estáticas de objetos móviles (0.6.0)
+
+La implantación admite objetos situados de tipo unidad de carga o equipo de manutención. Cada objeto requiere coordenadas, orientación, anchura, profundidad y referencia de procedencia. Se dibuja como huella rectangular estática.
+
+Las comprobaciones comparan estas huellas con obstáculos y entre sí. Para equipos de manutención se comprueba además la intersección con huellas completas de alineaciones. Las unidades de carga no se comparan con la huella general del rack, ya que pueden estar depositadas dentro del sistema y no existe todavía geometría de hueco individual asociada a cada carga.
+
+La envolvente declarada no representa una trayectoria, radio de giro, barrido de mástil, desplazamiento de horquillas ni volumen dinámico. No se infieren dimensiones desde el nombre comercial del equipo.
+
+## Evolución pendiente
 
 - Obstáculos orientables y polígonos no rectangulares.
 - Pilares, puertas, muelles, instalaciones y zonas restringidas con clases propias.
