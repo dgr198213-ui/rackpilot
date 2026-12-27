@@ -58,11 +58,14 @@ La primera base del espacio APR permite registrar localmente:
 - Campos pendientes de completar.
 - Guardado local con aviso ante errores, importación y exportación JSON.
 - Generación de un expediente preliminar imprimible desde el navegador y guardable como PDF, con identificación, almacén, unidades de carga, configuración, operación, pendientes y revisión requerida por ingeniería.
+- Selección de fabricantes APR desde el catálogo compartido, con captura de familia y modelo exactos.
+- Registro de referencias técnicas por componente: código, documento, revisión, página/tabla, URL o ruta y estado de revisión.
+- Migración automática de proyectos APR 0.1.0 y 0.2.0 al esquema 0.3.0, conservando los datos anteriores y dejando vacíos los nuevos campos no conocidos.
 - Copia local de recuperación cuando se detecta un JSON guardado incompatible.
 
-El expediente exportado se considera documentación de diseño preliminar para revisión; no acredita el cálculo resistente ni la conformidad del sistema. El registro documental por componente y la trazabilidad de cada parámetro técnico quedan como siguiente ampliación del modelo.
+El expediente exportado se considera documentación de diseño preliminar para revisión; no acredita el cálculo resistente ni la conformidad del sistema. El registro documental por componente está disponible como captura manual. La asociación automática de parámetros, capacidades y tablas del fabricante sigue pendiente y no se realiza en esta fase.
 
-APR-0 es una fase de **definición y captura de datos**. No calcula resistencia, no valida una configuración estructural y no emite declaraciones de conformidad ni certificados de aptitud para uso. La pantalla permite gestionar múltiples unidades de carga, niveles, alineaciones y bahías. El esquema en planta es únicamente organizativo y no está a escala. La representación dimensional de planta/alzado, los bastidores detallados, los componentes y el despiece siguen pendientes. Los proyectos JSON del esquema 0.1.0 se migran al esquema 0.2.0 al importarlos o cargarlos localmente.
+APR-0 es una fase de **definición y captura de datos**. No calcula resistencia, no valida una configuración estructural y no emite declaraciones de conformidad ni certificados de aptitud para uso. La pantalla permite gestionar múltiples unidades de carga, niveles, alineaciones y bahías. El esquema en planta es únicamente organizativo y no está a escala. La representación dimensional de planta/alzado, los bastidores detallados, los componentes y el despiece siguen pendientes. Los proyectos JSON de los esquemas 0.1.0 y 0.2.0 se migran al esquema 0.3.0 al importarlos o cargarlos localmente. La migración conserva los datos previos y no inventa identificadores de fabricante ni referencias documentales.
 
 ## Biblioteca documental incorporada como referencia de desarrollo
 
