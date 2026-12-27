@@ -39,6 +39,7 @@ La lista expresa el alcance previsto de la plataforma, no significa que todos lo
 - Sitio web estático en español.
 - Interfaz construida con React, TypeScript, Vite y Wouter.
 - No requiere actualmente backend, cuentas de usuario, base de datos ni claves de API.
+- Catálogo documental consultable en `/catalogo`, con búsqueda, filtro por sistema y enlaces de referencia a fabricantes y documentos.
 - La calculadora general existente ofrece estimaciones preliminares y no constituye un cálculo estructural.
 
 ### Espacio de trabajo APR — fase APR-0
@@ -101,6 +102,10 @@ La evolución se plantea de forma incremental:
 6. **Informes técnicos:** generación de documentación reproducible con entradas, fuentes, hipótesis, resultados y advertencias.
 
 Cada fase debe validarse antes de utilizar sus resultados como entrada de una fase posterior. La existencia de una pantalla o de un campo de datos no implica que la función técnica correspondiente esté implementada.
+
+## Catálogo documental en la aplicación
+
+La ruta `/catalogo` presenta el directorio inicial de fabricantes y entidades, permite filtrar por tipología y buscar por nombre o sistema. La pestaña de documentación permite localizar las referencias y abrir sus fuentes. La interfaz mantiene visibles las limitaciones del inventario y no presenta capacidades ni propiedades resistentes. Los metadatos de esta primera versión son una selección estructurada del inventario privado; las fuentes deben verificarse antes de asociarlas a un modelo o instalación.
 
 ## Documentación técnica
 
