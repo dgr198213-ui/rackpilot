@@ -1,14 +1,31 @@
-# RackPilot — diseño inteligente de almacenes
+# RackPilot
 
-React / Express / tRPC / Drizzle starter, adapted from the Sandbox web-db-user template.
+Sitio estático en español para explorar sistemas de racks, estimar posiciones de pallets y revisar conceptos de diseño de almacenes. No requiere backend, cuentas, bases de datos, claves de API ni servicios propietarios.
 
-- `pnpm dev`: development server; honors `PORT` (default 3000).
-- `pnpm build` / `pnpm start`: build and serve `dist/index.js` and `dist/public/`.
-- `pnpm db:migrate`: apply checked-in migrations. `pnpm db:push`: generate and apply new schema changes.
-- `pnpm check` / `pnpm test`: types and application tests.
+## Requisitos
 
-Start with the Webdev skill's default-template guide. Platform login, storage, payments and service contracts live in its shared references; read the relevant capability before extending its helper.
+- Node.js 20.19+ o 22.12+
+- pnpm 10
 
-`server/_core/publicConfig.ts` exposes only named public runtime values. Private keys stay server-side. The platform serves managed `/manus-storage/` assets; the application does not register a second proxy.
+## Ejecutar en local
 
-Platform configuration is readable and editable through `webdev.config`. Default settings are initial values, not enforced constraints. The agent may modify the files, commands and configuration or follow the flexible guide for another stack.
+```sh
+pnpm install
+pnpm dev
+```
+
+Para validar la versión de producción:
+
+```sh
+pnpm check
+pnpm build
+pnpm preview
+```
+
+El resultado estático se genera en `dist/public/` y puede alojarse en cualquier hosting compatible con archivos estáticos.
+
+## GitHub Pages
+
+El repositorio incluye un workflow que compila el sitio para su ruta de proyecto y lo publica con GitHub Pages. En GitHub, habilite **Settings → Pages → Build and deployment → GitHub Actions**. El workflow se ejecuta al subir cambios a `main` y publica `dist/public/`.
+
+La calculadora ofrece una estimación preliminar educativa. No sustituye un plano de ingeniería, la ficha del fabricante ni una revisión de seguridad.
