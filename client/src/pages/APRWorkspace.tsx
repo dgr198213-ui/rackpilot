@@ -8,9 +8,10 @@ type Level = { id: string; elevationMm: number | null; beamLengthMm: number | nu
 type Bay = { id: string; name: string; clearWidthMm: number | null };
 type RackRow = { id: string; name: string; bays: Bay[] };
 type TechnicalReference = { id: string; componentCode: string; documentTitle: string; revision: string; location: string; url: string; status: "pending" | "identified" | "verified" };
-type RackConfiguration = { id: string; systemType: "APR"; manufacturerId: string; manufacturer: string; manufacturerSourceUrl: string; family: string; model: string; technicalReferences: TechnicalReference[]; overallHeightMm: number | null; frameDepthMm: number | null; bayCount: number | null; rows: RackRow[]; levels: Level[]; anchorageStatus: "unknown" | "documented" | "pending_review" };
+type ProjectComponent = { id: string; category: "frame_upright" | "frame_bracing" | "beam" | "connector" | "base_plate" | "anchor" | "protector" | "accessory" | "other"; code: string; description: string; manufacturerModel: string; quantity: number | null; unit: "ud" | "m" | "set" | "other"; quantityOrigin: "manual" | "estimated"; location: string; sourceReferenceId: string; notes: string };
+type RackConfiguration = { id: string; systemType: "APR"; manufacturerId: string; manufacturer: string; manufacturerSourceUrl: string; family: string; model: string; technicalReferences: TechnicalReference[]; components: ProjectComponent[]; overallHeightMm: number | null; frameDepthMm: number | null; bayCount: number | null; rows: RackRow[]; levels: Level[]; anchorageStatus: "unknown" | "documented" | "pending_review" };
 type Project = {
-  schemaVersion: "0.3.0"; app: { name: "RackPilot"; version: string }; exportedAt?: string;
+  schemaVersion: "0.4.0"; app: { name: "RackPilot"; version: string }; exportedAt?: string;
   project: { id: string; name: string; reference: string; client: string; location: string; revision: number; status: "draft" };
   warehouse: { internalWidthMm: number | null; internalLengthMm: number | null; clearHeightMm: number | null };
   loadUnits: LoadUnit[];
@@ -19,12 +20,12 @@ type Project = {
   assumptions: string[]; validationIssues: Array<{ code: string; severity: "blocking" | "warning"; message: string }>; checkRuns: never[];
 };
 const blankProject = (): Project => ({
-  schemaVersion: "0.3.0", app: { name: "RackPilot", version: "1.3.0" },
+  schemaVersion: "0.4.0", app: { name: "RackPilot", version: "1.4.0" },
   project: { id: crypto.randomUUID(), name: "Nuevo proyecto APR", reference: "", client: "", location: "", revision: 1, status: "draft" },
   warehouse: { internalWidthMm: null, internalLengthMm: null, clearHeightMm: null },
   loadUnits: [{ id: crypto.randomUUID(), name: "Palet 1", widthMm: null, depthMm: null, heightMm: null, massKg: null }],
   operatingConditions: { handlingEquipment: "", aisleRequirementMm: null, operationProfile: "" },
-  rackConfigurations: [{ id: crypto.randomUUID(), systemType: "APR", manufacturerId: "", manufacturer: "", manufacturerSourceUrl: "", family: "", model: "", technicalReferences: [], overallHeightMm: null, frameDepthMm: null, bayCount: 1, rows: [{ id: crypto.randomUUID(), name: "Alineación 1", bays: [{ id: crypto.randomUUID(), name: "Bahía 1", clearWidthMm: null }] }], levels: [{ id: crypto.randomUUID(), elevationMm: null, beamLengthMm: null, pallets: null }], anchorageStatus: "unknown" }],
+  rackConfigurations: [{ id: crypto.randomUUID(), systemType: "APR", manufacturerId: "", manufacturer: "", manufacturerSourceUrl: "", family: "", model: "", technicalReferences: [], components: [], overallHeightMm: null, frameDepthMm: null, bayCount: 1, rows: [{ id: crypto.randomUUID(), name: "Alineación 1", bays: [{ id: crypto.randomUUID(), name: "Bahía 1", clearWidthMm: null }] }], levels: [{ id: crypto.randomUUID(), elevationMm: null, beamLengthMm: null, pallets: null }], anchorageStatus: "unknown" }],
   assumptions: [], validationIssues: [], checkRuns: []
 });
 const STORAGE_KEY = "rackpilot.apr.project.v1";
@@ -72,6 +73,10 @@ function migrateProjectData(value: unknown): unknown {
     } : item);
     migrated = { ...migrated, schemaVersion: "0.3.0", app: { ...(migrated.app as Record<string, unknown>), version: "1.3.0" }, rackConfigurations: racks };
   }
+  if (migrated.schemaVersion === "0.3.0") {
+    const racks = (migrated.rackConfigurations as unknown[]).map((item) => isRecord(item) ? { ...item, components: [] } : item);
+    migrated = { ...migrated, schemaVersion: "0.4.0", app: { ...(migrated.app as Record<string, unknown>), version: "1.4.0" }, rackConfigurations: racks };
+  }
   return migrated;
 }
 function isTechnicalReference(value: unknown): value is TechnicalReference {
@@ -79,8 +84,11 @@ function isTechnicalReference(value: unknown): value is TechnicalReference {
     isText(value.documentTitle) && isText(value.revision) && isText(value.location) &&
     isText(value.url) && ["pending", "identified", "verified"].includes(String(value.status));
 }
+function isProjectComponent(value: unknown): value is ProjectComponent {
+  return isRecord(value) && isText(value.id) && ["frame_upright", "frame_bracing", "beam", "connector", "base_plate", "anchor", "protector", "accessory", "other"].includes(String(value.category)) && isText(value.code) && isText(value.description) && isText(value.manufacturerModel) && isNullablePositiveInteger(value.quantity) && ["ud", "m", "set", "other"].includes(String(value.unit)) && ["manual", "estimated"].includes(String(value.quantityOrigin)) && isText(value.location) && isText(value.sourceReferenceId) && isText(value.notes);
+}
 function isProjectData(value: unknown): value is Project {
-  if (!isRecord(value) || value.schemaVersion !== "0.3.0" || !isRecord(value.app) ||
+  if (!isRecord(value) || value.schemaVersion !== "0.4.0" || !isRecord(value.app) ||
       value.app.name !== "RackPilot" || !isText(value.app.version) ||
       !isRecord(value.project) || !isText(value.project.id) || !isText(value.project.name) ||
       !isText(value.project.reference) || !isText(value.project.client) ||
@@ -97,7 +105,7 @@ function isProjectData(value: unknown): value is Project {
       !Array.isArray(value.rackConfigurations) || value.rackConfigurations.length < 1 ||
       !value.rackConfigurations.every((rack) => isRecord(rack) &&
         isText(rack.id) && rack.systemType === "APR" &&
-        isText(rack.manufacturerId) && isText(rack.manufacturer) && isText(rack.manufacturerSourceUrl) && isText(rack.family) && isText(rack.model) && Array.isArray(rack.technicalReferences) && rack.technicalReferences.every(isTechnicalReference) &&
+        isText(rack.manufacturerId) && isText(rack.manufacturer) && isText(rack.manufacturerSourceUrl) && isText(rack.family) && isText(rack.model) && Array.isArray(rack.technicalReferences) && rack.technicalReferences.every(isTechnicalReference) && Array.isArray(rack.components) && rack.components.every(isProjectComponent) &&
         isNullableNumber(rack.overallHeightMm) && isNullableNumber(rack.frameDepthMm) &&
         isNullablePositiveInteger(rack.bayCount) && Array.isArray(rack.rows) && rack.rows.length > 0 && rack.rows.every(isRackRow) && Array.isArray(rack.levels) &&
         rack.levels.length > 0 && rack.levels.every(isLevel) &&
