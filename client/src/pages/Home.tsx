@@ -1,6 +1,7 @@
 import { useEffect, useMemo, useState } from "react";
 import type { ComponentProps, ReactNode } from "react";
 import { useLocation } from "wouter";
+import APRWorkspace from "./APRWorkspace";
 import {
   ArrowDown, ArrowRight, ArrowUpRight, Boxes, Check, ChevronDown, ClipboardCheck,
   Layers3, Menu, MoveRight, Ruler, ShieldCheck, SlidersHorizontal, Warehouse, X,
@@ -12,12 +13,14 @@ const sitePath = (href: string) => href.startsWith("/") ? `${basePath}${href}` :
 const routes = [
   ["Tipos de racks", "/tipos-de-racks"],
   ["Calculadora", "/calculadora"],
+  ["Proyecto APR", "/proyecto-apr"],
   ["Layouts", "/layouts"],
   ["Capacidad y tamaños", "/capacidad-de-carga"],
   ["Software", "/software-diseno-almacenes"],
 ] as const;
 const descriptions: Record<string, { title: string; description: string }> = {
   "/": { title: "RackPilot | Diseño inteligente de racks y almacenes", description: "Explore tipos de racks, calcule posiciones de pallets y planee layouts de almacén. Herramientas y guías prácticas para diseñar con más claridad." },
+  "/proyecto-apr": { title: "Proyecto APR | RackPilot", description: "Espacio local para estructurar proyectos de paletización convencional, guardar datos y exportar JSON." },
   "/calculadora": { title: "Calculadora de racks y posiciones de pallet | RackPilot", description: "Estime posiciones de pallet según las dimensiones del almacén, altura, tipo de rack y montacargas. Una primera referencia para planear layouts." },
   "/tipos-de-racks": { title: "Tipos de racks para almacén: guía práctica | RackPilot", description: "Compare rack selectivo, drive-in, push-back, pallet flow y cantilever: cómo funcionan, cuándo considerarlos y qué validar en el diseño." },
   "/capacidad-de-carga": { title: "Tamaños, especificaciones y capacidad de racks | RackPilot", description: "Guía de tamaños de racks para pallets, especificaciones y capacidad de carga. Aprende qué datos revisar con el fabricante antes de diseñar." },
@@ -155,6 +158,7 @@ export default function Home() {
   switch (path) {
     case "/": page = <HomePage/>; break;
     case "/calculadora": page = <CalculatorPage/>; break;
+    case "/proyecto-apr": page = <APRWorkspace/>; break;
     case "/tipos-de-racks": page = <SystemsPage/>; break;
     case "/capacidad-de-carga": page = <CapacityPage/>; break;
     case "/layouts": page = <LayoutsPage/>; break;
