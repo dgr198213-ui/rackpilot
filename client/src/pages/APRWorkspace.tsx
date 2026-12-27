@@ -13,20 +13,22 @@ type TechnicalReference = { id: string; componentCode: string; documentTitle: st
 type ProjectComponent = { id: string; category: "frame_upright" | "frame_bracing" | "beam" | "connector" | "base_plate" | "anchor" | "protector" | "accessory" | "other"; code: string; description: string; manufacturerModel: string; quantity: number | null; unit: "ud" | "m" | "set" | "other"; quantityOrigin: "manual" | "estimated"; location: string; sourceReferenceId: string; notes: string };
 type RackConfiguration = { id: string; systemType: "APR"; manufacturerId: string; manufacturer: string; manufacturerSourceUrl: string; family: string; model: string; technicalReferences: TechnicalReference[]; components: ProjectComponent[]; overallHeightMm: number | null; frameDepthMm: number | null; bayCount: number | null; rows: RackRow[]; levels: Level[]; anchorageStatus: "unknown" | "documented" | "pending_review" };
 type SiteObstacle = { id: string; name: string; xMm: number | null; yMm: number | null; widthMm: number | null; depthMm: number | null };
+type MobileEnvelope = { id: string; name: string; kind: "load_unit" | "handling_equipment"; xMm: number | null; yMm: number | null; widthMm: number | null; depthMm: number | null; angleDeg: number | null; source: string };
 type Project = {
-  schemaVersion: "0.5.0"; app: { name: "RackPilot"; version: string }; exportedAt?: string;
+  schemaVersion: "0.6.0"; app: { name: "RackPilot"; version: string }; exportedAt?: string;
   project: { id: string; name: string; reference: string; client: string; location: string; revision: number; status: "draft" };
   warehouse: { internalWidthMm: number | null; internalLengthMm: number | null; clearHeightMm: number | null };
   siteObstacles: SiteObstacle[];
+  mobileEnvelopes: MobileEnvelope[];
   loadUnits: LoadUnit[];
   operatingConditions: { handlingEquipment: string; aisleRequirementMm: number | null; operationProfile: string };
   rackConfigurations: RackConfiguration[];
   assumptions: string[]; validationIssues: Array<{ code: string; severity: "blocking" | "warning"; message: string }>; checkRuns: never[];
 };
 const blankProject = (): Project => ({
-  schemaVersion: "0.5.0", app: { name: "RackPilot", version: "1.5.0" },
+  schemaVersion: "0.6.0", app: { name: "RackPilot", version: "1.6.0" },
   project: { id: crypto.randomUUID(), name: "Nuevo proyecto APR", reference: "", client: "", location: "", revision: 1, status: "draft" },
-  warehouse: { internalWidthMm: null, internalLengthMm: null, clearHeightMm: null }, siteObstacles: [],
+  warehouse: { internalWidthMm: null, internalLengthMm: null, clearHeightMm: null }, siteObstacles: [], mobileEnvelopes: [],
   loadUnits: [{ id: crypto.randomUUID(), name: "Palet 1", widthMm: null, depthMm: null, heightMm: null, massKg: null }],
   operatingConditions: { handlingEquipment: "", aisleRequirementMm: null, operationProfile: "" },
   rackConfigurations: [{ id: crypto.randomUUID(), systemType: "APR", manufacturerId: "", manufacturer: "", manufacturerSourceUrl: "", family: "", model: "", technicalReferences: [], components: [], overallHeightMm: null, frameDepthMm: null, bayCount: 1, rows: [{ id: crypto.randomUUID(), name: "Alineación 1", bays: [{ id: crypto.randomUUID(), name: "Bahía 1", clearWidthMm: null }], placement: { xMm: null, yMm: null, angleDeg: null }, footprintLengthMm: null, footprintDepthMm: null }], levels: [{ id: crypto.randomUUID(), elevationMm: null, beamLengthMm: null, pallets: null }], anchorageStatus: "unknown" }],
@@ -90,6 +92,9 @@ function migrateProjectData(value: unknown): unknown {
     const racks = (migrated.rackConfigurations as unknown[]).map((item) => isRecord(item) ? { ...item, rows: Array.isArray(item.rows) ? item.rows.map((row) => isRecord(row) ? { ...row, placement: { xMm: null, yMm: null, angleDeg: null }, footprintLengthMm: null, footprintDepthMm: null } : row) : item.rows } : item);
     migrated = { ...migrated, schemaVersion: "0.5.0", app: { ...(migrated.app as Record<string, unknown>), version: "1.5.0" }, siteObstacles: [], rackConfigurations: racks };
   }
+  if (migrated.schemaVersion === "0.5.0") {
+    migrated = { ...migrated, schemaVersion: "0.6.0", app: { ...(migrated.app as Record<string, unknown>), version: "1.6.0" }, mobileEnvelopes: [] };
+  }
   return migrated;
 }
 function isTechnicalReference(value: unknown): value is TechnicalReference {
@@ -101,7 +106,7 @@ function isProjectComponent(value: unknown): value is ProjectComponent {
   return isRecord(value) && isText(value.id) && ["frame_upright", "frame_bracing", "beam", "connector", "base_plate", "anchor", "protector", "accessory", "other"].includes(String(value.category)) && isText(value.code) && isText(value.description) && isText(value.manufacturerModel) && (value.quantity === null || (typeof value.quantity === "number" && Number.isFinite(value.quantity) && value.quantity > 0)) && ["ud", "m", "set", "other"].includes(String(value.unit)) && ["manual", "estimated"].includes(String(value.quantityOrigin)) && isText(value.location) && isText(value.sourceReferenceId) && isText(value.notes);
 }
 function isProjectData(value: unknown): value is Project {
-  if (!isRecord(value) || value.schemaVersion !== "0.5.0" || !isRecord(value.app) ||
+  if (!isRecord(value) || value.schemaVersion !== "0.6.0" || !isRecord(value.app) ||
       value.app.name !== "RackPilot" || !isText(value.app.version) ||
       !isRecord(value.project) || !isText(value.project.id) || !isText(value.project.name) ||
       !isText(value.project.reference) || !isText(value.project.client) ||
@@ -111,6 +116,7 @@ function isProjectData(value: unknown): value is Project {
       !isNullableNumber(value.warehouse.internalLengthMm) ||
       !isNullableNumber(value.warehouse.clearHeightMm) ||
       !Array.isArray(value.siteObstacles) || !value.siteObstacles.every((obstacle) => isRecord(obstacle) && isText(obstacle.id) && isText(obstacle.name) && isNullableCoordinate(obstacle.xMm) && isNullableCoordinate(obstacle.yMm) && isNullableNumber(obstacle.widthMm) && isNullableNumber(obstacle.depthMm)) ||
+       !Array.isArray(value.mobileEnvelopes) || !value.mobileEnvelopes.every((item) => isRecord(item) && isText(item.id) && isText(item.name) && ["load_unit", "handling_equipment"].includes(String(item.kind)) && isNullableCoordinate(item.xMm) && isNullableCoordinate(item.yMm) && isNullableNumber(item.widthMm) && isNullableNumber(item.depthMm) && isNullableCoordinate(item.angleDeg) && isText(item.source)) ||
       !Array.isArray(value.loadUnits) || value.loadUnits.length < 1 || !value.loadUnits.every(isLoadUnit) ||
       !isRecord(value.operatingConditions) ||
       !isText(value.operatingConditions.handlingEquipment) ||
