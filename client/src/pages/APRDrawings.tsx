@@ -39,7 +39,7 @@ function makePlan(rack: APRDrawingRack) {
     }).join("");
     return `<text x="12" y="${y + 21}" class="rowname">${xml(row.name || `Alineación ${index + 1}`)}</text>${cells}<text x="${left}" y="${y + 49}" class="note">${layout.complete ? "Anchos relativos según luces libres declaradas" : "Esquema no proporcional: faltan una o más luces libres"}</text>`;
   }).join("");
-  return `<svg viewBox="0 0 ${width} ${height}" role="img" aria-label="Vista en planta esquemática de las alineaciones y bahías APR" xmlns="http://www.w3.org/2000/svg"><style>text{font-family:Arial,sans-serif;fill:#253a33}.rowname{font-size:13px;font-weight:700}.bay{font-size:11px;font-weight:700}.dim,.note{font-size:10px;fill:#53665e}.note{font-size:9px}</style>${rows}</svg>`;
+  return `<svg width="100%" style="display:block;min-width:620px;height:auto" viewBox="0 0 ${width} ${height}" role="img" aria-label="Vista en planta esquemática de las alineaciones y bahías APR" xmlns="http://www.w3.org/2000/svg"><style>text{font-family:Arial,sans-serif;fill:#253a33}.rowname{font-size:13px;font-weight:700}.bay{font-size:11px;font-weight:700}.dim,.note{font-size:10px;fill:#53665e}.note{font-size:9px}</style>${rows}</svg>`;
 }
 
 function makeElevations(rack: APRDrawingRack) {
@@ -74,7 +74,7 @@ function makeElevations(rack: APRDrawingRack) {
     const rightPost = left + usable;
     const depthNote = validPositive(rack.frameDepthMm) ? `Fondo de bastidor declarado: ${numberEs(rack.frameDepthMm)} mm` : "Fondo de bastidor pendiente";
     const scaleNote = heightKnown ? `Escala vertical basada en altura total declarada (${numberEs(rack.overallHeightMm as number)} mm) y cotas de nivel` : "Alzado esquemático: falta altura total o cotas completas para establecer escala vertical";
-    return `<div class="apr-drawing-row"><b>${xml(row.name || `Alineación ${rowIndex + 1}`)}</b><svg viewBox="0 0 ${width} 440" role="img" aria-label="Alzado esquemático de ${xml(row.name)}" xmlns="http://www.w3.org/2000/svg"><style>text{font-family:Arial,sans-serif;fill:#253a33}.upright{stroke:#31594e;stroke-width:5}.beam{stroke:#8b5a2b;stroke-width:5}.dim{font-size:10px;fill:#53665e}.base{stroke:#66766f;stroke-width:1.5;stroke-dasharray:5 4}</style><line x1="${left - 12}" y1="${base}" x2="${rightPost + 12}" y2="${base}" class="base"/><line x1="${left}" y1="${frameTop}" x2="${left}" y2="${frameBottom}" class="upright"/><line x1="${rightPost}" y1="${frameTop}" x2="${rightPost}" y2="${frameBottom}" class="upright"/>${bayGuides}${levelLines}<text x="${left}" y="432" class="dim">${xml(depthNote)} · ${xml(scaleNote)}</text></svg></div>`;
+    return `<div class="apr-drawing-row"><b>${xml(row.name || `Alineación ${rowIndex + 1}`)}</b><svg width="100%" style="display:block;min-width:620px;height:auto" viewBox="0 0 ${width} 440" role="img" aria-label="Alzado esquemático de ${xml(row.name)}" xmlns="http://www.w3.org/2000/svg"><style>text{font-family:Arial,sans-serif;fill:#253a33}.upright{stroke:#31594e;stroke-width:5}.beam{stroke:#8b5a2b;stroke-width:5}.dim{font-size:10px;fill:#53665e}.base{stroke:#66766f;stroke-width:1.5;stroke-dasharray:5 4}</style><line x1="${left - 12}" y1="${base}" x2="${rightPost + 12}" y2="${base}" class="base"/><line x1="${left}" y1="${frameTop}" x2="${left}" y2="${frameBottom}" class="upright"/><line x1="${rightPost}" y1="${frameTop}" x2="${rightPost}" y2="${frameBottom}" class="upright"/>${bayGuides}${levelLines}<text x="${left}" y="432" class="dim">${xml(depthNote)} · ${xml(scaleNote)}</text></svg></div>`;
   }).join("");
 }
 
