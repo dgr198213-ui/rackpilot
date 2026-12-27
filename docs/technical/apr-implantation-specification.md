@@ -30,9 +30,9 @@ Origen en la esquina interior inferior izquierda de la nave. Eje X sobre la anch
 
 La detección de solapes usa intersección de polígonos rectangulares mediante separación de ejes. Los límites de nave se evalúan comprobando los vértices de la huella girada. Se comparan huellas de alineaciones entre sí y contra obstáculos con geometría completa.
 
-No se aplican holguras, márgenes, anchos de pasillo ni tolerancias implícitas. No se declara que una implantación sea operativa o conforme porque no se detecten solapes. Los obstáculos solo representan lo que el usuario haya introducido.
+No se aplican holguras, márgenes, anchos de pasillo ni tolerancias implícitas. El campo de requisito de pasillo del proyecto se conserva como dato aportado, pero todavía no se contrasta geométricamente contra una anchura medida entre alineaciones. No se declara que una implantación sea operativa o conforme porque no se detecten solapes. Los obstáculos solo representan lo que el usuario haya introducido.
 
-## Evolución pendiente
+## Envolventes estáticas de objetos móviles (0.6.0)\n\nLa implantación admite objetos situados de tipo unidad de carga o equipo de manutención. Cada objeto requiere coordenadas, orientación, anchura, profundidad y referencia de procedencia. Se dibuja como huella rectangular estática.\n\nLas comprobaciones comparan estas huellas con obstáculos y entre sí. Para equipos de manutención se comprueba además la intersección con huellas completas de alineaciones. Las unidades de carga no se comparan con la huella general del rack, ya que pueden estar depositadas dentro del sistema y no existe todavía geometría de hueco individual asociada a cada carga.\n\nLa envolvente declarada no representa una trayectoria, radio de giro, barrido de mástil, desplazamiento de horquillas ni volumen dinámico. No se infieren dimensiones desde el nombre comercial del equipo.\n\n## Evolución pendiente
 
 - Obstáculos orientables y polígonos no rectangulares.
 - Pilares, puertas, muelles, instalaciones y zonas restringidas con clases propias.
