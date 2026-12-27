@@ -63,7 +63,7 @@ function migrateProjectData(value: unknown): unknown {
       rows: [{ id: crypto.randomUUID(), name: "Alineación 1", bays: Array.from({ length: count }, (_, index) => ({ id: crypto.randomUUID(), name: `Bahía ${index + 1}`, clearWidthMm: null })) }]
     };
   });
-  return { ...value, schemaVersion: "0.2.0", app: { ...value.app, version: "1.2.0" }, rackConfigurations: racks };
+  return { ...value, schemaVersion: "0.2.0", app: { ...(value.app as Record<string, unknown>), version: "1.2.0" }, rackConfigurations: racks };
 }
 function isProjectData(value: unknown): value is Project {
   if (!isRecord(value) || value.schemaVersion !== "0.2.0" || !isRecord(value.app) ||
