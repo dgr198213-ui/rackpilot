@@ -1,6 +1,6 @@
 # Registro de fuentes y matriz de trazabilidad inicial
 
-**Estado:** inventario documental preliminar realizado sobre `NORMATIVA.zip` (52 archivos; 57 entradas ZIP contando carpetas).  
+**Estado:** inventario de nombres y metadatos de `NORMATIVA.zip`; 52 archivos y 5 directorios (57 entradas ZIP). Hash SHA-256: `9f192bff5154dcceddaf56f6717b7a3061fca63bbbb4c2104330e4fe99d37052`. La inspección íntegra de todos los originales no está completada.  
 **Fecha de revisión del archivo:** 2026-12-27.  
 **Ámbito inicial:** RackPilot, con prioridad en paletización convencional (APR).  
 **Naturaleza:** registro de procedencia y planificación; no certifica vigencia normativa ni valida valores de cálculo.
@@ -8,6 +8,8 @@
 > Este archivo registra metadatos, títulos y posibles ámbitos de uso. No reproduce cláusulas, tablas de capacidad, figuras ni contenido sustancial de documentos protegidos. Los originales permanecen en la biblioteca privada.
 
 ## 1. Resultado del inventario
+
+El registro reproducible de continuidad, con las 52 rutas de archivo, hash del ZIP, funciones ya implementadas, brechas y protocolo anti-duplicidad, está en [`development-evidence-log.md`](./development-evidence-log.md).
 
 El archivo contiene cuatro grupos documentales:
 
