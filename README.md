@@ -127,6 +127,7 @@ La ruta `/catalogo` presenta el directorio inicial de fabricantes y entidades, p
 - `docs/technical/normative-library-inventory.md` — inventario de ediciones y documentos identificados en la biblioteca, con huecos y limitaciones.
 - `docs/technical/apr-module-specification.md`
 - `docs/technical/source-register-and-traceability.md`
+- `docs/technical/apr-source-component-matrix.md` — matriz de fuentes localizadas por componente APR, alcance documental, estados y brechas antes del cálculo.
 - `docs/technical/apr-data-model.md`
 - `docs/technical/apr-data-model-0.3.md` — selección de fabricantes y referencias técnicas por componente.
 - `docs/technical/apr-data-model-0.4.md` — despiece preliminar, cantidades estimadas/manuales y migración de esquema.
