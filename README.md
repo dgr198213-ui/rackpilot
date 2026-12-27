@@ -47,15 +47,17 @@ La primera base del espacio APR permite registrar localmente:
 
 - Identificación del proyecto, cliente y emplazamiento.
 - Geometría general del almacén.
-- Una unidad de carga inicial.
+- Una o varias unidades de carga, con dimensiones y masa independientes.
 - Una configuración APR inicial y sus parámetros básicos.
-- Primer nivel de carga y condiciones de operación.
+- Varios niveles de carga en la configuración APR inicial.
+- Condiciones de operación y estado de los anclajes.
 - Equipo de manutención, pasillo y perfil de operación.
 - Estado de los anclajes.
 - Campos pendientes de completar.
-- Guardado local, importación y exportación de datos en JSON.
+- Guardado local con aviso ante errores, importación y exportación JSON.
+- Copia local de recuperación cuando se detecta un JSON guardado incompatible.
 
-APR-0 es una fase de **definición y captura de datos**. No calcula resistencia, no valida una configuración estructural y no emite declaraciones de conformidad ni certificados de aptitud para uso. La representación completa de múltiples bastidores, bahías, niveles y unidades de carga, así como las vistas de planta y alzado, forman parte de la evolución prevista.
+APR-0 es una fase de **definición y captura de datos**. No calcula resistencia, no valida una configuración estructural y no emite declaraciones de conformidad ni certificados de aptitud para uso. La gestión de múltiples unidades de carga y niveles ya está disponible en la pantalla APR-0. La gestión completa de múltiples bastidores/bahías y las vistas de planta, alzado y despiece siguen pendientes.
 
 ## Criterios de rigor técnico y trazabilidad
 

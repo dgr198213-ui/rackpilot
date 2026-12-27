@@ -189,7 +189,14 @@ Para APR-0 se recomienda persistencia local en el navegador y exportación/impor
 
 No guardar originales de normas, catálogos con derechos restringidos ni credenciales en el repositorio público. La aplicación puede guardar metadatos y referencias privadas, siempre que no exponga rutas locales ni información sensible.
 
-## 9. Criterios de aceptación APR-0
+## 9. Estado funcional observado en la primera pantalla APR-0
+
+- La interfaz permite mantener varias unidades de carga con dimensiones y masa independientes.
+- La configuración APR inicial permite registrar varios niveles de carga.
+- La pantalla aún no permite modelar visualmente varias alineaciones, bastidores y bahías; las entidades completas del modelo siguen siendo objetivo de evolución.
+- La persistencia es local al navegador. Si un JSON guardado no supera la validación, se intenta conservar el contenido original en una clave local de recuperación antes de iniciar un proyecto vacío.
+
+## 10. Criterios de aceptación APR-0
 
 - Un proyecto nuevo se crea, edita, guarda, exporta y vuelve a importar.
 - El esquema JSON incluye versión y validación automática.
