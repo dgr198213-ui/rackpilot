@@ -2,8 +2,9 @@ import { Route, Router, Switch } from "wouter";
 import Home from "./pages/Home";
 
 export default function App() {
+  const routerBase = import.meta.env.BASE_URL.replace(/\/+$/, "") || "/";
   return (
-    <Router base={import.meta.env.BASE_URL}>
+    <Router base={routerBase}>
       <Switch>
         <Route path="/" component={Home} />
         <Route path="/calculadora" component={Home} />
