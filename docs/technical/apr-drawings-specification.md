@@ -39,3 +39,28 @@ El desarrollo toma como marco funcional la clasificación de componentes y la se
 ## Control de fuentes consultadas
 
 El inventario de archivos normativos y técnicos efectivamente identificados, junto con sus estados y huecos documentales, se mantiene en `normative-library-inventory.md`. En particular, el archivo de trabajo contiene una copia identificada de UNE-EN 15512:2021+A1 (octubre de 2024) y no contiene un PDF primario de UNE-EN 15620. Por ello, esta vista no implementa tolerancias ni holguras normativas.
+
+
+## Vista tridimensional esquemática de bastidor
+
+El componente `APRFrameView` genera una vista isométrica conceptual por alineación y la incluye en el expediente imprimible. Se alimenta exclusivamente de:
+- Límites de bahía declarados en la alineación.
+- Cotas de nivel registradas.
+- Altura total y fondo de bastidor introducidos.
+- Componentes y referencias documentales existentes en el despiece.
+
+### Elementos dibujados
+- Puntales frontales y posteriores como líneas esquemáticas.
+- Largueros en las cotas de nivel registradas.
+- Líneas de profundidad para sugerir el volumen del conjunto.
+
+La proyección en profundidad es ilustrativa y no está a escala. El fondo real se muestra como dato textual cuando existe, pero no se transforma en una sección comercial ni en una geometría de unión.
+
+### Despiece vinculado
+Se presenta cada componente existente con categoría, código, descripción, modelo, cantidad, origen, ubicación y estado del vínculo documental. La asociación con una referencia no se interpreta como validación independiente. No se asigna automáticamente una posición 3D a los componentes porque el esquema de datos no contiene coordenadas de componente.
+
+### Arriostramientos y detalles
+Si existen registros de arriostramiento, se informa de su presencia y de que su posición no está definida. No se dibujan diagonales ficticias. Tampoco se dibujan conectores, placas base, anclajes o protecciones sin geometría y documentación exactas.
+
+### Limitaciones
+La vista no es un modelo BIM, plano de fabricación o montaje, ni cálculo estructural. No valida resistencia, estabilidad, deformaciones, conexiones, anclajes, losa o compatibilidad de componentes. La representación utiliza una alineación por vista; todas las alineaciones se presentan por separado.
