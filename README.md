@@ -56,7 +56,8 @@ La primera base del espacio APR permite registrar localmente:
 - Condiciones de operación y estado de los anclajes.
 - Equipo de manutención con fabricante, modelo, huella, anchura de pasillo declarada por fabricante y referencia documental (revisión y página).
 - Zonas operativas explícitas: pasillos de carretillas, pasos peatonales, carga/descarga y zonas restringidas, con coordenadas, orientación, dimensiones, procedencia y requisito de anchura cuando se conozca.
-- Motor geométrico separado y reutilizable para rectángulos orientados, intersecciones SAT y control de límites; las geometrías incompletas/no finitas generan incidencias y no se consideran libres de colisión.\n- Pruebas automatizadas nativas (`node:test`) para rotaciones, solapes, separación, contacto de bordes, límites y datos inválidos; integradas en GitHub Actions antes de TypeScript/build.\n- Comparación geométrica entre anchura declarada y requisito introducido; detección de intersecciones de pasillos con racks y obstáculos. No equivale a validación normativa ni de maniobrabilidad.
+- Motor geométrico separado y reutilizable para rectángulos orientados, intersecciones SAT y control de límites; las geometrías incompletas/no finitas generan incidencias y no se consideran libres de colisión.
+- Pruebas automatizadas nativas (`node:test`) para rotaciones, solapes, separación, contacto de bordes, límites y datos inválidos; integradas en GitHub Actions antes de TypeScript/build.\n- Comparación geométrica entre anchura declarada y requisito introducido; detección de intersecciones de pasillos con racks y obstáculos. No equivale a validación normativa ni de maniobrabilidad.
 - Campos pendientes de completar.
 - Guardado local con aviso ante errores, importación y exportación JSON.
 - Generación de un expediente preliminar imprimible desde el navegador y guardable como PDF, con identificación, almacén, unidades de carga, configuración, vistas APR, plano general de implantación, tablas de obstáculos, equipos y zonas operativas, fuentes, pendientes y revisión requerida por ingeniería.
@@ -131,7 +132,8 @@ La ruta `/catalogo` presenta el directorio inicial de fabricantes y entidades, p
 - `docs/technical/apr-data-model-0.5.md` — coordenadas de implantación, huellas exteriores explícitas, obstáculos y alcance de detección geométrica.
 - `docs/technical/apr-data-model-0.6.md` — envolventes estáticas de unidades de carga y equipos de manutención.
 - `docs/technical/apr-data-model-0.7.md` — ficha documental de equipos, zonas operativas y comparaciones geométricas de anchura.
-- `docs/technical/apr-implantation-specification.md` — sistema de referencia, motor geométrico SAT, pruebas automatizadas, exportación y límites de las comprobaciones.\n- `client/src/lib/apr-geometry.js` y `tests/apr-geometry.test.mjs` — primitivas geométricas puras y pruebas unitarias reproducibles.
+- `docs/technical/apr-implantation-specification.md` — sistema de referencia, motor geométrico SAT, pruebas automatizadas, exportación y límites de las comprobaciones.
+- `client/src/lib/apr-geometry.js` y `tests/apr-geometry.test.mjs` — primitivas geométricas puras y pruebas unitarias reproducibles.
 - `docs/technical/apr-drawings-specification.md` — alcance, reglas de escala y limitaciones de las vistas SVG APR y del bastidor isométrico.
 - `docs/technical/library-catalogue-baseline.md` — directorio documental de fabricantes, taxonomía de sistemas, documentos y reglas de importación.
 
