@@ -1,4 +1,4 @@
-# Especificación de implantación APR — versión 0.6.0
+# Especificación de implantación APR — versión 0.7.0
 
 ## Propósito
 
@@ -39,6 +39,12 @@ La implantación admite objetos situados de tipo unidad de carga o equipo de man
 Las comprobaciones comparan estas huellas con obstáculos y entre sí. Para equipos de manutención se comprueba además la intersección con huellas completas de alineaciones. Las unidades de carga no se comparan con la huella general del rack, ya que pueden estar depositadas dentro del sistema y no existe todavía geometría de hueco individual asociada a cada carga.
 
 La envolvente declarada no representa una trayectoria, radio de giro, barrido de mástil, desplazamiento de horquillas ni volumen dinámico. No se infieren dimensiones desde el nombre comercial del equipo.
+
+## Zonas operativas (0.7.0)
+
+Cada zona se define mediante tipo, nombre, coordenadas X/Y, anchura, longitud, orientación, fuente y requisito de anchura libre opcional. No se deducen pasillos a partir de separaciones entre alineaciones ni se asumen caras operativas. Para pasillos de carretillas se compara la anchura declarada con el requisito introducido y se detectan intersecciones con huellas APR y obstáculos. La comparación no determina la aplicabilidad ni el cumplimiento de RD 486/1997, RD 1215/1997, UNE-EN 15620 u otras disposiciones. Tampoco calcula maniobras, radios de giro, barridos ni trayectorias.
+
+Los equipos de manutención admiten fabricante, modelo, anchura de pasillo declarada por el fabricante y referencia documental separada en documento, revisión y página/tabla. La presencia de esos campos no verifica la fuente ni su correspondencia con el equipo real.
 
 ## Evolución pendiente
 
