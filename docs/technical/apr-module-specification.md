@@ -52,7 +52,8 @@
 ### APR-0 — Modelo geométrico y de datos
 - Unidades coherentes y validación de entradas.
 - Modelo de proyecto con varias unidades de carga, niveles, alineaciones y bahías editables.
-- Esquema organizativo de bahías en planta, sin escala ni valor de plano de montaje.
+- Esquemas organizativos de bahías en planta y niveles en alzado, sin escala ni valor de plano de montaje.
+- Validaciones geométricas básicas: dimensiones positivas, cotas ascendentes, niveles bajo la altura total y contador de bahías coherente.
 - Migración controlada de proyectos JSON 0.1.0 a 0.2.0.
 - Esquema visual 2D preliminar.
 - Persistencia local, recuperación best-effort de JSON incompatible e importación/exportación del proyecto.

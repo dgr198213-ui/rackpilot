@@ -71,3 +71,10 @@
 .apr-geometry>p{margin:15px 0 0;font-size:9px;line-height:1.5;color:#788176}
 .apr-field input[readonly]{background:#f0f2ec;color:#536456}
 @media(max-width:600px){.apr-bay-list{grid-template-columns:1fr}.apr-bay-editor{grid-template-columns:1fr 1fr}.apr-bay-editor button{grid-column:1/-1}.apr-plan-row{grid-template-columns:1fr;gap:5px}}
+
+.apr-elevation{display:flex;flex-direction:column;gap:4px;padding:12px;border-left:3px solid #879987;background:#f8f9f5}
+.apr-elevation>div{display:grid;grid-template-columns:100px minmax(0,1fr) 100px;gap:10px;align-items:center;padding:8px 10px;background:#e5ebe2;border-bottom:1px solid #cbd6c9}
+.apr-elevation b{font-size:9px;color:#425b49}
+.apr-elevation span{font:9px var(--mono);color:#5d6e60}
+.apr-elevation small{font-size:8px;color:#788176;text-align:right}
+@media(max-width:480px){.apr-elevation>div{grid-template-columns:70px minmax(0,1fr);gap:5px}.apr-elevation small{grid-column:2;text-align:left}}

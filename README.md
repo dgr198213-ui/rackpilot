@@ -50,7 +50,8 @@ La primera base del espacio APR permite registrar localmente:
 - Una o varias unidades de carga, con dimensiones y masa independientes.
 - Una configuración APR inicial con varias alineaciones y bahías editables.
 - Varios niveles de carga en la configuración APR inicial.
-- Esquema de distribución de bahías en planta (representación organizativa, no a escala).
+- Esquema de distribución de bahías en planta y niveles en alzado (representación organizativa, no a escala).
+- Validaciones geométricas básicas de identificación, luces, cotas, orden de niveles y coherencia del número de bahías.
 - Condiciones de operación y estado de los anclajes.
 - Equipo de manutención, pasillo y perfil de operación.
 - Estado de los anclajes.
