@@ -7,6 +7,8 @@ const projectRoot = path.dirname(fileURLToPath(import.meta.url));
 const routePages = [
   "calculadora",
   "proyecto-apr",
+  "implantacion-apr",
+  "catalogo",
   "tipos-de-racks",
   "capacidad-de-carga",
   "layouts",
