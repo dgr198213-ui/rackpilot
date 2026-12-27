@@ -123,6 +123,7 @@ La ruta `/catalogo` presenta el directorio inicial de fabricantes y entidades, p
 
 ## Documentación técnica
 
+- `docs/technical/development-evidence-log.md` — registro maestro con hash del ZIP, inventario de 52 archivos, estado de evidencia, funciones ya implementadas, brechas y protocolo para evitar repetir procesos.
 - `docs/technical/normative-governance.md`
 - `docs/technical/normative-library-inventory.md` — inventario de ediciones y documentos identificados en la biblioteca, con huecos y limitaciones.
 - `docs/technical/apr-module-specification.md`
