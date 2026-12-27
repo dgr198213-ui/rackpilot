@@ -54,12 +54,23 @@ La primera base del espacio APR permite registrar localmente:
 - Validaciones geométricas básicas de identificación, luces, cotas, orden de niveles y coherencia del número de bahías.
 - Condiciones de operación y estado de los anclajes.
 - Equipo de manutención, pasillo y perfil de operación.
-- Estado de los anclajes.
 - Campos pendientes de completar.
 - Guardado local con aviso ante errores, importación y exportación JSON.
 - Copia local de recuperación cuando se detecta un JSON guardado incompatible.
 
 APR-0 es una fase de **definición y captura de datos**. No calcula resistencia, no valida una configuración estructural y no emite declaraciones de conformidad ni certificados de aptitud para uso. La pantalla permite gestionar múltiples unidades de carga, niveles, alineaciones y bahías. El esquema en planta es únicamente organizativo y no está a escala. La representación dimensional de planta/alzado, los bastidores detallados, los componentes y el despiece siguen pendientes. Los proyectos JSON del esquema 0.1.0 se migran al esquema 0.2.0 al importarlos o cargarlos localmente.
+
+## Biblioteca documental incorporada como referencia de desarrollo
+
+Se ha analizado el índice documental privado de la biblioteca y se ha trasladado al repositorio público únicamente un inventario de metadatos y enlaces, sin reproducir normas, tablas de carga ni manuales protegidos.
+
+- Directorio inicial de **28 fabricantes, grupos, proveedores e integradores**, con su rol y familias de sistemas identificadas.
+- Taxonomía de **15 tipologías relacionadas con racks y almacenaje**, separando los sistemas químicos/APQ y equipos ajenos al cálculo estructural de estanterías.
+- Registro de **18 documentos y portales** de fabricantes y organismos, con ámbito y limitaciones.
+- Método de captura de capacidades, perfiles, componentes y tolerancias con fabricante, modelo, configuración, revisión, página y condiciones de aplicación.
+- Reglas para mantener los datos ambiguos, históricos o sin fuente como pendientes y bloquear su uso resistente.
+
+El inventario es un punto de partida documental, no una certificación de vigencia ni un catálogo de capacidades verificadas. La inclusión de un fabricante no significa que sus productos estén modelados o que exista documentación suficiente para calcularlos.
 
 ## Criterios de rigor técnico y trazabilidad
 
@@ -93,12 +104,11 @@ Cada fase debe validarse antes de utilizar sus resultados como entrada de una fa
 
 ## Documentación técnica
 
-La documentación de gobierno normativo, especificación del módulo APR, registro de fuentes y modelo de datos se encuentra en:
-
 - `docs/technical/normative-governance.md`
 - `docs/technical/apr-module-specification.md`
 - `docs/technical/source-register-and-traceability.md`
 - `docs/technical/apr-data-model.md`
+- `docs/technical/library-catalogue-baseline.md` — directorio documental de fabricantes, taxonomía de sistemas, documentos y reglas de importación.
 
 La documentación original y las tablas protegidas de fabricantes deben mantenerse en sus repositorios autorizados. No deben copiarse íntegramente a un repositorio público sin comprobar previamente los derechos y condiciones de uso y distribución.
 
