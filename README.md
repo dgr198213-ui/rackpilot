@@ -57,7 +57,8 @@ La primera base del espacio APR permite registrar localmente:
 - Equipo de manutención con fabricante, modelo, huella, anchura de pasillo declarada por fabricante y referencia documental (revisión y página).
 - Zonas operativas explícitas: pasillos de carretillas, pasos peatonales, carga/descarga y zonas restringidas, con coordenadas, orientación, dimensiones, procedencia y requisito de anchura cuando se conozca.
 - Motor geométrico separado y reutilizable para rectángulos orientados, intersecciones SAT y control de límites; las geometrías incompletas/no finitas generan incidencias y no se consideran libres de colisión.
-- Pruebas automatizadas nativas (`node:test`) para rotaciones, solapes, separación, contacto de bordes, límites y datos inválidos; integradas en GitHub Actions antes de TypeScript/build.\n- Comparación geométrica entre anchura declarada y requisito introducido; detección de intersecciones de pasillos con racks y obstáculos. No equivale a validación normativa ni de maniobrabilidad.
+- Pruebas automatizadas nativas (`node:test`) para rotaciones, solapes, separación, contacto de bordes, límites y datos inválidos; integradas en GitHub Actions antes de TypeScript/build.
+- Comparación geométrica entre anchura declarada y requisito introducido; detección de intersecciones de pasillos con racks y obstáculos. No equivale a validación normativa ni de maniobrabilidad.
 - Campos pendientes de completar.
 - Guardado local con aviso ante errores, importación y exportación JSON.
 - Generación de un expediente preliminar imprimible desde el navegador y guardable como PDF, con identificación, almacén, unidades de carga, configuración, vistas APR, plano general de implantación, tablas de obstáculos, equipos y zonas operativas, fuentes, pendientes y revisión requerida por ingeniería.
