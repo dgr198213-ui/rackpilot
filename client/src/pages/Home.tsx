@@ -1,6 +1,6 @@
 import { useEffect, useMemo, useState } from "react";
 import type { ComponentProps, ReactNode } from "react";
-import { Link as WouterLink, useLocation } from "wouter";
+import { useLocation } from "wouter";
 import APRWorkspace from "./APRWorkspace";
 import APRImplantation from "./APRImplantation";
 import ManufacturerCatalog from "./ManufacturerCatalog";
@@ -8,6 +8,9 @@ import {
   ArrowDown, ArrowRight, ArrowUpRight, Boxes, Check, ChevronDown, ClipboardCheck,
   Layers3, Menu, MoveRight, Ruler, ShieldCheck, SlidersHorizontal, Warehouse, X,
 } from "lucide-react";
+
+const basePath = import.meta.env.BASE_URL.replace(/\/$/, "");
+const sitePath = (href: string) => href.startsWith("/") ? `${basePath}${href}` : href;
 
 const routes = [
   ["Tipos de racks", "/tipos-de-racks"],
@@ -45,8 +48,23 @@ function usePageMeta(path: string) {
   }, [path]);
 }
 
-function SiteLink({ href, children, ...props }: Omit<ComponentProps<typeof WouterLink>, "href"> & { href: string }) {
-  return <WouterLink href={href} {...props}>{children}</WouterLink>;
+function SiteLink({ href, children, onClick, target, ...props }: ComponentProps<"a"> & { href: string }) {
+  const [, navigate] = useLocation();
+  const handleClick: NonNullable<ComponentProps<"a">["onClick"]> = (event) => {
+    onClick?.(event);
+    if (
+      event.defaultPrevented ||
+      event.button !== 0 ||
+      event.metaKey ||
+      event.ctrlKey ||
+      event.shiftKey ||
+      event.altKey ||
+      (target && target !== "_self")
+    ) return;
+    event.preventDefault();
+    navigate(href);
+  };
+  return <a href={sitePath(href)} target={target} onClick={handleClick} {...props}>{children}</a>;
 }
 function Brand() {
   return <SiteLink className="brand" href="/" aria-label="RackPilot, inicio"><span className="brand-mark"><span /><span /><i /></span><span>rackpilot<span className="brand-period">.</span></span></SiteLink>;
