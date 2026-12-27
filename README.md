@@ -57,7 +57,10 @@ La primera base del espacio APR permite registrar localmente:
 - Equipo de manutención, pasillo y perfil de operación.
 - Campos pendientes de completar.
 - Guardado local con aviso ante errores, importación y exportación JSON.
+- Generación de un expediente preliminar imprimible desde el navegador y guardable como PDF, con identificación, almacén, unidades de carga, configuración, operación, pendientes y revisión requerida por ingeniería.
 - Copia local de recuperación cuando se detecta un JSON guardado incompatible.
+
+El expediente exportado se considera documentación de diseño preliminar para revisión; no acredita el cálculo resistente ni la conformidad del sistema. El registro documental por componente y la trazabilidad de cada parámetro técnico quedan como siguiente ampliación del modelo.
 
 APR-0 es una fase de **definición y captura de datos**. No calcula resistencia, no valida una configuración estructural y no emite declaraciones de conformidad ni certificados de aptitud para uso. La pantalla permite gestionar múltiples unidades de carga, niveles, alineaciones y bahías. El esquema en planta es únicamente organizativo y no está a escala. La representación dimensional de planta/alzado, los bastidores detallados, los componentes y el despiece siguen pendientes. Los proyectos JSON del esquema 0.1.0 se migran al esquema 0.2.0 al importarlos o cargarlos localmente.
 
