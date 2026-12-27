@@ -40,6 +40,9 @@ function isRecord(value: unknown): value is Record<string, unknown> {
 function isNullableNumber(value: unknown): boolean {
   return value === null || (typeof value === "number" && Number.isFinite(value) && value >= 0);
 }
+function isNullableCoordinate(value: unknown): boolean {
+  return value === null || (typeof value === "number" && Number.isFinite(value));
+}
 function isNullablePositiveInteger(value: unknown): boolean {
   return value === null || (typeof value === "number" && Number.isSafeInteger(value) && value > 0);
 }
@@ -59,7 +62,7 @@ function isBay(value: unknown): value is Bay {
 function isRackRow(value: unknown): value is RackRow {
   return isRecord(value) && isText(value.id) && isText(value.name) &&
     Array.isArray(value.bays) && value.bays.length > 0 && value.bays.every(isBay) && isRecord(value.placement) &&
-    isNullableNumber(value.placement.xMm) && isNullableNumber(value.placement.yMm) && isNullableNumber(value.placement.angleDeg) &&
+    isNullableCoordinate(value.placement.xMm) && isNullableCoordinate(value.placement.yMm) && isNullableCoordinate(value.placement.angleDeg) &&
     isNullableNumber(value.footprintLengthMm) && isNullableNumber(value.footprintDepthMm);
 }
 function migrateProjectData(value: unknown): unknown {
@@ -107,7 +110,7 @@ function isProjectData(value: unknown): value is Project {
       !isNullableNumber(value.warehouse.internalWidthMm) ||
       !isNullableNumber(value.warehouse.internalLengthMm) ||
       !isNullableNumber(value.warehouse.clearHeightMm) ||
-      !Array.isArray(value.siteObstacles) || !value.siteObstacles.every((obstacle) => isRecord(obstacle) && isText(obstacle.id) && isText(obstacle.name) && isNullableNumber(obstacle.xMm) && isNullableNumber(obstacle.yMm) && isNullableNumber(obstacle.widthMm) && isNullableNumber(obstacle.depthMm)) ||
+      !Array.isArray(value.siteObstacles) || !value.siteObstacles.every((obstacle) => isRecord(obstacle) && isText(obstacle.id) && isText(obstacle.name) && isNullableCoordinate(obstacle.xMm) && isNullableCoordinate(obstacle.yMm) && isNullableNumber(obstacle.widthMm) && isNullableNumber(obstacle.depthMm)) ||
       !Array.isArray(value.loadUnits) || value.loadUnits.length < 1 || !value.loadUnits.every(isLoadUnit) ||
       !isRecord(value.operatingConditions) ||
       !isText(value.operatingConditions.handlingEquipment) ||
