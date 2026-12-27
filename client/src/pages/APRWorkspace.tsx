@@ -53,12 +53,13 @@ function isRackRow(value: unknown): value is RackRow {
     Array.isArray(value.bays) && value.bays.length > 0 && value.bays.every(isBay);
 }
 function migrateProjectData(value: unknown): unknown {
-  if (!isRecord(value) || value.schemaVersion !== "0.1.0" || !Array.isArray(value.rackConfigurations)) return value;
+  if (!isRecord(value) || value.schemaVersion !== "0.1.0" || !isRecord(value.app) || !Array.isArray(value.rackConfigurations)) return value;
   const racks = value.rackConfigurations.map((item) => {
     if (!isRecord(item)) return item;
     const count = typeof item.bayCount === "number" && Number.isSafeInteger(item.bayCount) && item.bayCount > 0 ? Math.min(item.bayCount, 100) : 1;
     return {
       ...item,
+      bayCount: count,
       rows: [{ id: crypto.randomUUID(), name: "Alineación 1", bays: Array.from({ length: count }, (_, index) => ({ id: crypto.randomUUID(), name: `Bahía ${index + 1}`, clearWidthMm: null })) }]
     };
   });
