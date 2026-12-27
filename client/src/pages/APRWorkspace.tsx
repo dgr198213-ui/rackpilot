@@ -255,7 +255,7 @@ export default function APRWorkspace() {
     setRack({ levels: rack.levels.filter(level => level.id !== id) });
   };
   const addRow = () => {
-    const rows = [...rack.rows, { id: crypto.randomUUID(), name: `Alineación ${rack.rows.length + 1}`, bays: [{ id: crypto.randomUUID(), name: "Bahía 1", clearWidthMm: null }] }];
+    const rows = [...rack.rows, { id: crypto.randomUUID(), name: `Alineación ${rack.rows.length + 1}`, bays: [{ id: crypto.randomUUID(), name: "Bahía 1", clearWidthMm: null }], placement: { xMm: null, yMm: null, angleDeg: null }, footprintLengthMm: null, footprintDepthMm: null }];
     setRack({ rows, bayCount: rows.reduce((total, row) => total + row.bays.length, 0) });
   };
   const updateRow = (id: string, patch: Partial<RackRow>) => setRack({ rows: rack.rows.map(row => row.id === id ? { ...row, ...patch } : row) });
