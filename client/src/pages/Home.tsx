@@ -2,6 +2,7 @@ import { useEffect, useMemo, useState } from "react";
 import type { ComponentProps, ReactNode } from "react";
 import { useLocation } from "wouter";
 import APRWorkspace from "./APRWorkspace";
+import APRImplantation from "./APRImplantation";
 import ManufacturerCatalog from "./ManufacturerCatalog";
 import {
   ArrowDown, ArrowRight, ArrowUpRight, Boxes, Check, ChevronDown, ClipboardCheck,
@@ -15,6 +16,7 @@ const routes = [
   ["Tipos de racks", "/tipos-de-racks"],
   ["Calculadora", "/calculadora"],
   ["Proyecto APR", "/proyecto-apr"],
+  ["Implantación", "/implantacion-apr"],
   ["Catálogo técnico", "/catalogo"],
   ["Layouts", "/layouts"],
   ["Capacidad y tamaños", "/capacidad-de-carga"],
@@ -23,6 +25,7 @@ const routes = [
 const descriptions: Record<string, { title: string; description: string }> = {
   "/": { title: "RackPilot | Diseño inteligente de racks y almacenes", description: "Explore tipos de racks, calcule posiciones de pallets y planee layouts de almacén. Herramientas y guías prácticas para diseñar con más claridad." },
   "/proyecto-apr": { title: "Proyecto APR | RackPilot", description: "Espacio local para estructurar proyectos de paletización convencional, guardar datos y exportar JSON." },
+  "/implantacion-apr": { title: "Implantación de nave APR | RackPilot", description: "Posicione alineaciones APR con coordenadas explícitas, registre obstáculos y revise solapes geométricos preliminares." },
   "/catalogo": { title: "Catálogo de fabricantes y documentación | RackPilot", description: "Directorio de fabricantes de sistemas de almacenaje y referencias documentales técnicas." },
   "/calculadora": { title: "Calculadora de racks y posiciones de pallet | RackPilot", description: "Estime posiciones de pallet según las dimensiones del almacén, altura, tipo de rack y montacargas. Una primera referencia para planear layouts." },
   "/tipos-de-racks": { title: "Tipos de racks para almacén: guía práctica | RackPilot", description: "Compare rack selectivo, drive-in, push-back, pallet flow y cantilever: cómo funcionan, cuándo considerarlos y qué validar en el diseño." },
@@ -162,6 +165,7 @@ export default function Home() {
     case "/": page = <HomePage/>; break;
     case "/calculadora": page = <CalculatorPage/>; break;
     case "/proyecto-apr": page = <APRWorkspace/>; break;
+    case "/implantacion-apr": page = <APRImplantation/>; break;
     case "/catalogo": page = <ManufacturerCatalog/>; break;
     case "/tipos-de-racks": page = <SystemsPage/>; break;
     case "/capacidad-de-carga": page = <CapacityPage/>; break;
