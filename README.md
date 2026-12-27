@@ -120,6 +120,7 @@ La ruta `/catalogo` presenta el directorio inicial de fabricantes y entidades, p
 ## Documentación técnica
 
 - `docs/technical/normative-governance.md`
+- `docs/technical/normative-library-inventory.md` — inventario de ediciones y documentos identificados en la biblioteca, con huecos y limitaciones.
 - `docs/technical/apr-module-specification.md`
 - `docs/technical/source-register-and-traceability.md`
 - `docs/technical/apr-data-model.md`
