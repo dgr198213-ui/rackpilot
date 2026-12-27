@@ -5,7 +5,7 @@ import { Link } from "wouter";
 type Manufacturer = { id: string; name: string; role: string; systems: string[]; url: string; note?: string };
 type DocumentRef = { id: string; title: string; issuer: string; scope: string; status: string; url: string; note: string };
 
-const manufacturers: Manufacturer[] = [
+export const manufacturers: Manufacturer[] = [
   {id:"FAB-001",name:"Mecalux",role:"Fabricante",systems:["APR","Compactación","Dinámica","Móvil","Shuttle","Picking","Cantiléver","Entreplantas","Autoportante","Automatización"],url:"https://www.mecalux.es/"},
   {id:"FAB-002",name:"AR Racking",role:"Fabricante",systems:["APR","Compactación","Dinámica","Cantiléver","Automatización","Autoportante","Shuttle"],url:"https://www.ar-racking.com/es/"},
   {id:"FAB-003",name:"SSI SCHÄFER",role:"Fabricante",systems:["APR","Picking","Cantiléver","Entreplantas","Automatización","Miniload","Shuttle"],url:"https://www.ssi-schaefer.com/es-es/productos/manuales-de-montaje-1215336"},
