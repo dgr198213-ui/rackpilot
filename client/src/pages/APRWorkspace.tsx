@@ -30,6 +30,9 @@ function isRecord(value: unknown): value is Record<string, unknown> {
 function isNullableNumber(value: unknown): boolean {
   return value === null || (typeof value === "number" && Number.isFinite(value) && value >= 0);
 }
+function isNullablePositiveInteger(value: unknown): boolean {
+  return value === null || (typeof value === "number" && Number.isSafeInteger(value) && value > 0);
+}
 function isText(value: unknown): value is string { return typeof value === "string"; }
 function isLoadUnit(value: unknown): value is LoadUnit {
   return isRecord(value) && isText(value.id) && isText(value.name) &&
@@ -38,7 +41,7 @@ function isLoadUnit(value: unknown): value is LoadUnit {
 }
 function isLevel(value: unknown): value is Level {
   return isRecord(value) && isText(value.id) && isNullableNumber(value.elevationMm) &&
-    isNullableNumber(value.beamLengthMm) && isNullableNumber(value.pallets);
+    isNullableNumber(value.beamLengthMm) && isNullablePositiveInteger(value.pallets);
 }
 function isProjectData(value: unknown): value is Project {
   if (!isRecord(value) || value.schemaVersion !== "0.1.0" || !isRecord(value.app) ||
@@ -60,7 +63,7 @@ function isProjectData(value: unknown): value is Project {
         isText(rack.id) && rack.systemType === "APR" &&
         isText(rack.manufacturer) && isText(rack.family) && isText(rack.model) &&
         isNullableNumber(rack.overallHeightMm) && isNullableNumber(rack.frameDepthMm) &&
-        isNullableNumber(rack.bayCount) && Array.isArray(rack.levels) &&
+        isNullablePositiveInteger(rack.bayCount) && Array.isArray(rack.levels) &&
         rack.levels.length > 0 && rack.levels.every(isLevel) &&
         ["unknown", "documented", "pending_review"].includes(String(rack.anchorageStatus))) ||
       !Array.isArray(value.assumptions) || !value.assumptions.every(isText) ||
@@ -71,12 +74,20 @@ function isProjectData(value: unknown): value is Project {
   return true;
 }
 function loadSavedProject(): Project {
+  let raw: string | null = null;
   try {
-    const raw = localStorage.getItem(STORAGE_KEY);
+    raw = localStorage.getItem(STORAGE_KEY);
     if (!raw) return blankProject();
     const parsed: unknown = JSON.parse(raw);
-    return isProjectData(parsed) ? parsed : blankProject();
-  } catch { return blankProject(); }
+    if (isProjectData(parsed)) return parsed;
+    try { localStorage.setItem(`${STORAGE_KEY}.recovery`, raw); } catch { /* Recovery is best-effort. */ }
+    return blankProject();
+  } catch {
+    if (raw) {
+      try { localStorage.setItem(`${STORAGE_KEY}.recovery`, raw); } catch { /* Recovery is best-effort. */ }
+    }
+    return blankProject();
+  }
 }
 function numeric(value: string): number | null { if (!value.trim()) return null; const n = Number(value); return Number.isFinite(n) ? n : null; }
 function NumberField({ label, unit, value, onChange }: { label: string; unit: string; value: number | null; onChange: (v: number | null) => void }) {
@@ -85,8 +96,17 @@ function NumberField({ label, unit, value, onChange }: { label: string; unit: st
 export default function APRWorkspace() {
   const [project, setProject] = useState<Project>(loadSavedProject);
   const [savedAt, setSavedAt] = useState<string>("");
+  const [saveError, setSaveError] = useState<string>("");
   const fileRef = useRef<HTMLInputElement>(null);
-  useEffect(() => { localStorage.setItem(STORAGE_KEY, JSON.stringify(project)); setSavedAt(new Date().toLocaleTimeString()); }, [project]);
+  useEffect(() => {
+    try {
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(project));
+      setSavedAt(new Date().toLocaleTimeString());
+      setSaveError("");
+    } catch {
+      setSaveError("No se pudo guardar en este navegador. Exporte una copia JSON.");
+    }
+  }, [project]);
   const issues = useMemo(() => {
     const out: string[] = [];
     if (!project.project.name.trim()) out.push("El proyecto necesita un nombre.");
@@ -120,7 +140,7 @@ export default function APRWorkspace() {
   return <main className="apr-page">
     <div className="apr-topbar"><Link href="/"><ArrowLeft size={16}/> Volver a RackPilot</Link><span>APR-0 · ESPACIO DE TRABAJO</span></div>
     <div className="apr-heading"><div><span className="eyebrow">PROYECTO TÉCNICO / PALetIZACIÓN CONVENCIONAL</span><h1>Proyecto APR</h1><p>Defina la geometría, unidad de carga, configuración y procedencia de los datos. Esta fase organiza el proyecto; todavía no realiza cálculo resistente.</p></div><div className="apr-actions"><button onClick={() => fileRef.current?.click()}><FolderOpen size={16}/> Importar JSON</button><button onClick={exportJson}><Download size={16}/> Exportar JSON</button><button className="primary" onClick={() => setProject(blankProject())}><Plus size={16}/> Nuevo</button><input ref={fileRef} type="file" accept="application/json,.json" hidden onChange={e => void importJson(e.target.files?.[0])}/></div></div>
-    <div className="apr-status"><span><Save size={15}/> Guardado local automático {savedAt && `· ${savedAt}`}</span><span><FileJson size={15}/> Esquema 0.1.0</span><span><ShieldAlert size={15}/> Sin cálculo estructural</span></div>
+    <div className="apr-status"><span><Save size={15}/> {saveError || (savedAt ? `Guardado local · ${savedAt}` : "Guardando…")}</span><span><FileJson size={15}/> Esquema 0.1.0</span><span><ShieldAlert size={15}/> Sin cálculo estructural</span></div>
     <section className="apr-panel"><div className="apr-panel-title"><span>01</span><div><h2>Identificación del proyecto</h2><p>Datos administrativos y de trazabilidad.</p></div></div><div className="apr-grid"><label className="apr-field"><span>Nombre del proyecto</span><input value={project.project.name} onChange={e => update("project", { ...project.project, name: e.target.value })}/></label><label className="apr-field"><span>Referencia</span><input value={project.project.reference} onChange={e => update("project", { ...project.project, reference: e.target.value })}/></label><label className="apr-field"><span>Cliente</span><input value={project.project.client} onChange={e => update("project", { ...project.project, client: e.target.value })}/></label><label className="apr-field"><span>Emplazamiento</span><input value={project.project.location} onChange={e => update("project", { ...project.project, location: e.target.value })}/></label></div></section>
     <section className="apr-panel"><div className="apr-panel-title"><span>02</span><div><h2>Geometría del almacén</h2><p>Introduzca dimensiones interiores conocidas. Los campos vacíos no se suponen.</p></div></div><div className="apr-grid three"><NumberField label="Anchura interior" unit="mm" value={project.warehouse.internalWidthMm} onChange={v => update("warehouse", { ...project.warehouse, internalWidthMm: v })}/><NumberField label="Longitud interior" unit="mm" value={project.warehouse.internalLengthMm} onChange={v => update("warehouse", { ...project.warehouse, internalLengthMm: v })}/><NumberField label="Altura libre" unit="mm" value={project.warehouse.clearHeightMm} onChange={v => update("warehouse", { ...project.warehouse, clearHeightMm: v })}/></div></section>
     <section className="apr-panel"><div className="apr-panel-title"><span>03</span><div><h2>Unidad de carga</h2><p>Una unidad de carga de referencia. Se ampliará a múltiples tipos en la siguiente iteración.</p></div></div><div className="apr-grid"><label className="apr-field"><span>Identificación</span><input value={unit?.name ?? ""} onChange={e => setUnit({ name: e.target.value })}/></label><NumberField label="Ancho" unit="mm" value={unit?.widthMm ?? null} onChange={v => setUnit({ widthMm: v })}/><NumberField label="Profundidad" unit="mm" value={unit?.depthMm ?? null} onChange={v => setUnit({ depthMm: v })}/><NumberField label="Altura total" unit="mm" value={unit?.heightMm ?? null} onChange={v => setUnit({ heightMm: v })}/><NumberField label="Masa bruta" unit="kg" value={unit?.massKg ?? null} onChange={v => setUnit({ massKg: v })}/></div></section>
