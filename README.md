@@ -119,6 +119,7 @@ La ruta `/catalogo` presenta el directorio inicial de fabricantes y entidades, p
 - `docs/technical/apr-module-specification.md`
 - `docs/technical/source-register-and-traceability.md`
 - `docs/technical/apr-data-model.md`
+- `docs/technical/apr-data-model-0.3.md` — selección de fabricantes y referencias técnicas por componente.
 - `docs/technical/library-catalogue-baseline.md` — directorio documental de fabricantes, taxonomía de sistemas, documentos y reglas de importación.
 
 La documentación original y las tablas protegidas de fabricantes deben mantenerse en sus repositorios autorizados. No deben copiarse íntegramente a un repositorio público sin comprobar previamente los derechos y condiciones de uso y distribución.
