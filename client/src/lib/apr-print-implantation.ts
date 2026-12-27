@@ -22,9 +22,9 @@ const corners = (x: number, y: number, width: number, depth: number, angle: numb
     x + px * cosine - py * sine, y + px * sine + py * cosine
   ] as Point);
 };
-const completeRect = (item: Rect & { angleDeg?: number | null }): item is Rect & { xMm: number; yMm: number; widthMm: number; depthMm: number; angleDeg: number } =>
+const completeRect = (item: Rect & { angleDeg?: number | null }): item is Rect & { xMm: number; yMm: number; widthMm: number; depthMm: number; angleDeg?: number } =>
   item.xMm !== null && item.yMm !== null && item.widthMm !== null && item.widthMm > 0 &&
-  item.depthMm !== null && item.depthMm > 0 && (item.angleDeg ?? 0) !== null;
+  item.depthMm !== null && item.depthMm > 0 && (item.angleDeg === undefined || item.angleDeg !== null);
 
 export function buildAPRPrintImplantation(project: PrintProject): string {
   const width = project.warehouse.internalWidthMm;
