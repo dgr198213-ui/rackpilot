@@ -27,8 +27,11 @@ function projection(polygon, axis) {
 function separatingAxes(polygon) {
   return polygon.map((point, index) => {
     const next = polygon[(index + 1) % polygon.length];
-    return [-(next[1] - point[1]), next[0] - point[0]];
-  }).filter(([x, y]) => Math.hypot(x, y) > 1e-12);
+    const dx = next[0] - point[0];
+    const dy = next[1] - point[1];
+    const edgeLength = Math.hypot(dx, dy);
+    return edgeLength > 1e-12 ? [-dy / edgeLength, dx / edgeLength] : null;
+  }).filter(axis => axis !== null);
 }
 
 /**
