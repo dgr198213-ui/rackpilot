@@ -2,60 +2,90 @@
 
 ## Propósito
 
-Representar una distribución preliminar de alineaciones APR en el interior de una nave, con coordenadas explícitas y obstáculos rectangulares conocidos. Facilita la preparación de ofertas y la revisión espacial inicial antes de elaborar un plano técnico definitivo.
+Representar una distribución preliminar de alineaciones APR dentro de una nave, con coordenadas explícitas, obstáculos, objetos estáticos y zonas operativas. Facilita la preparación de ofertas y la revisión espacial inicial antes de elaborar un plano técnico definitivo.
 
 ## Datos de entrada
 
-- Anchura y longitud interiores de la nave ya registradas en el proyecto.
-- Coordenadas X/Y y orientación de cada alineación.
-- Longitud y profundidad exteriores de la huella de implantación, introducidas expresamente.
+- Anchura y longitud interiores de la nave.
+- Coordenadas X/Y, orientación y huella exterior de cada alineación.
 - Obstáculos con coordenadas X/Y, anchura y profundidad.
-- Identificadores y nombres de alineaciones y obstáculos.
+- Unidades de carga y equipos de manutención con posición, orientación y huella estática.
+- Zonas operativas con tipo, posición, orientación, dimensiones, procedencia y requisito de anchura opcional.
 
-La longitud y profundidad exteriores no se infieren desde las luces libres de las bahías ni desde el fondo nominal del bastidor: deben contemplar lo que corresponda a la huella real y ser facilitadas por el responsable del diseño.
+La longitud y profundidad exteriores de las alineaciones no se infieren desde las luces libres de las bahías ni desde el fondo nominal del bastidor: deben contemplar la huella real y ser facilitadas expresamente.
 
 ## Sistema de coordenadas
 
-Origen en la esquina interior inferior izquierda de la nave. Eje X sobre la anchura interior; eje Y sobre la longitud interior. Todas las magnitudes lineales se expresan en milímetros. El giro positivo es antihorario. La posición se refiere a la esquina local inferior izquierda de la huella rectangular de la alineación.
+Origen en la esquina interior inferior izquierda de la nave. Eje X sobre la anchura interior; eje Y sobre la longitud interior. Todas las magnitudes lineales se expresan en milímetros. El giro positivo es antihorario. La posición de cada rectángulo se refiere a su esquina local inferior izquierda antes de aplicar la rotación.
 
-## Representación
+## Motor geométrico
 
-- El contorno de nave utiliza las dimensiones interiores declaradas.
-- Cada alineación se representa como rectángulo girado con la huella exterior declarada.
-- Los obstáculos se representan como rectángulos alineados con los ejes.
-- La vista solo se considera proporcional cuando se conocen ambas dimensiones interiores de nave.
-- Las alineaciones sin posición, orientación o huella completa no se dibujan como geometría colocada; sus datos permanecen pendientes.
+Las funciones puras están separadas en `client/src/lib/apr-geometry.js`:
 
-## Detección geométrica
+- `rectanglePolygon`: genera los cuatro vértices de un rectángulo orientado y rechaza valores no finitos o dimensiones no positivas.
+- `polygonsIntersect`: aplica el teorema de separación de ejes (SAT) a polígonos convexos.
+- `polygonWithinBounds`: comprueba que todos los vértices están dentro del perímetro rectangular declarado, con una tolerancia numérica explícita.
 
-La detección de solapes usa intersección de polígonos rectangulares mediante separación de ejes. Los límites de nave se evalúan comprobando los vértices de la huella girada. Se comparan huellas de alineaciones entre sí y contra obstáculos con geometría completa.
+**Criterio conservador:** el contacto entre bordes o vértices se considera intersección. Se aplica una tolerancia numérica de (10^{-7}) en las proyecciones SAT y en el control de límites. No es una holgura física ni normativa.
 
-No se aplican holguras, márgenes, anchos de pasillo ni tolerancias implícitas. El campo de requisito de pasillo del proyecto se conserva como dato aportado, pero todavía no se contrasta geométricamente contra una anchura medida entre alineaciones. No se declara que una implantación sea operativa o conforme porque no se detecten solapes. Los obstáculos solo representan lo que el usuario haya introducido.
+## Comprobaciones realizadas
 
-## Envolventes estáticas de objetos móviles (0.6.0)
+- Solape entre huellas completas de alineaciones.
+- Solape de alineaciones con obstáculos.
+- Salida de las huellas de alineaciones, objetos y zonas respecto a los límites interiores válidos.
+- Solape de huellas estáticas de unidades de carga/equipos con obstáculos y entre sí.
+- Intersección de equipos de manutención con huellas de alineaciones.
+- Intersección de pasillos de carretillas con huellas APR y obstáculos.
+- Comparación de la anchura introducida de un pasillo con el requisito de anchura introducido, cuando ambos son positivos y finitos.
+- Avisos explícitos cuando faltan geometrías o las dimensiones de nave no permiten comprobar el perímetro.
 
-La implantación admite objetos situados de tipo unidad de carga o equipo de manutención. Cada objeto requiere coordenadas, orientación, anchura, profundidad y referencia de procedencia. Se dibuja como huella rectangular estática.
+Las geometrías incompletas o inválidas no se consideran libres de colisión: quedan sin evaluar y deben aparecer como incidencia. Los obstáculos no orientables se representan alineados con los ejes de nave.
 
-Las comprobaciones comparan estas huellas con obstáculos y entre sí. Para equipos de manutención se comprueba además la intersección con huellas completas de alineaciones. Las unidades de carga no se comparan con la huella general del rack, ya que pueden estar depositadas dentro del sistema y no existe todavía geometría de hueco individual asociada a cada carga.
+## Pruebas automatizadas
 
-La envolvente declarada no representa una trayectoria, radio de giro, barrido de mástil, desplazamiento de horquillas ni volumen dinámico. No se infieren dimensiones desde el nombre comercial del equipo.
+El conjunto `tests/apr-geometry.test.mjs` usa el ejecutor nativo `node:test` y cubre:
 
-## Zonas operativas (0.7.0)
+- Transformación de rectángulos sin giro y con giro de 90°.
+- Intersección SAT entre rectángulos girados.
+- Separación entre rectángulos.
+- Contacto de bordes.
+- Comprobación de límites con una huella girada.
+- Rechazo de dimensiones nulas/negativas, NaN e infinito.
+- Rechazo de límites de nave no válidos.
 
-Cada zona se define mediante tipo, nombre, coordenadas X/Y, anchura, longitud, orientación, fuente y requisito de anchura libre opcional. No se deducen pasillos a partir de separaciones entre alineaciones ni se asumen caras operativas. Para pasillos de carretillas se compara la anchura declarada con el requisito introducido y se detectan intersecciones con huellas APR y obstáculos. La comparación no determina la aplicabilidad ni el cumplimiento de RD 486/1997, RD 1215/1997, UNE-EN 15620 u otras disposiciones. Tampoco calcula maniobras, radios de giro, barridos ni trayectorias.
+Comandos:
 
-Los equipos de manutención admiten fabricante, modelo, anchura de pasillo declarada por el fabricante y referencia documental separada en documento, revisión y página/tabla. La presencia de esos campos no verifica la fuente ni su correspondencia con el equipo real.
+```sh
+pnpm test:geometry
+pnpm check
+pnpm build
+```
 
-## Exportación al expediente (implementada en APR 0.7.0)\n\nEl expediente imprimible incorpora el plano general cuando las dimensiones interiores de nave son positivas. Se utiliza una escala uniforme ajustada al formato de impresión, con origen en la esquina interior inferior izquierda. Se incluyen tablas de obstáculos, objetos móviles y zonas operativas con coordenadas, dimensiones, orientación, procedencia y, para equipos, fabricante, modelo, anchura de pasillo declarada y referencia documental. Las geometrías incompletas se identifican como pendientes y no se representan. La exportación sigue siendo un plano de prediseño: no calcula recorridos ni certifica circulación segura.\n\n## Evolución pendiente
+El workflow de validación ejecuta las pruebas geométricas antes de TypeScript y de la compilación de producción.
+
+## Representación y exportación
+
+El plano general de la interfaz y el expediente imprimible usan la misma convención de coordenadas y rotación. El expediente incorpora el plano cuando las dimensiones interiores de nave son positivas y tablas de obstáculos, objetos móviles y zonas operativas. Los registros incompletos se listan como pendientes y no se representan como geometría colocada.
+
+El plano de impresión ajusta una escala uniforme al formato. Es una representación de prediseño basada en los datos introducidos; no sustituye un levantamiento ni un plano de ejecución.
+
+## Envolventes estáticas y zonas operativas
+
+Las unidades de carga y los equipos se representan mediante huellas rectangulares estáticas. Para equipos se pueden registrar fabricante, modelo, anchura de pasillo declarada y referencia documental (documento, revisión y página/tabla). La presencia de esos campos no verifica la fuente ni su correspondencia con el equipo real.
+
+Las zonas se registran como rectángulos orientados: pasillos de carretillas, pasos peatonales, carga/descarga y zonas restringidas. No se deducen pasillos a partir de separaciones entre alineaciones ni se asumen caras operativas.
+
+La comparación de anchura es aritmética/geométrica y no determina aplicabilidad ni cumplimiento del RD 486/1997, RD 1215/1997, UNE-EN 15620 u otras disposiciones. Tampoco calcula maniobras, radios de giro, barridos de mástil, desplazamiento de horquillas, trayectorias o envolventes dinámicas.
+
+## Limitaciones y evolución pendiente
 
 - Obstáculos orientables y polígonos no rectangulares.
 - Pilares, puertas, muelles, instalaciones y zonas restringidas con clases propias.
-- Pasillos y zonas operativas definidas mediante requisitos de proyecto y fuentes verificadas.
-- Unidades de carga y equipos de manutención representados con geometría y envolventes de operación documentadas.
-- Evolución a polígonos y obstáculos orientables.
-- Pruebas automatizadas de transformaciones, límites y detección de intersecciones.
-- Pruebas automatizadas de transformaciones, límites y detección de intersecciones.
+- Comprobación de pasillos libres a partir de distancias reales entre geometrías, sin inferir caras operativas.
+- Unidades de carga asociadas a huecos y niveles concretos.
+- Envolventes dinámicas y trayectorias de equipos, únicamente con datos documentados.
+- Pruebas de integración de las incidencias generadas por la pantalla con proyectos completos.
 
 ## Seguridad técnica
 
-La vista es una herramienta de prediseño y coordinación. No sustituye levantamiento de nave, plano de arquitectura, coordinación de instalaciones, revisión de circulación, documentación del fabricante ni aprobación de ingeniería. No es un plano de ejecución ni certifica distancias reglamentarias.
+La vista es una herramienta de prediseño y coordinación. No sustituye el levantamiento de nave, el plano de arquitectura, la coordinación de instalaciones, la revisión de circulación, la documentación original del fabricante ni la aprobación de ingeniería. No es un plano de ejecución, no certifica distancias reglamentarias y no acredita la seguridad de uso. La ausencia de incidencias solo significa que no se detectaron intersecciones dentro del alcance y de los datos válidos disponibles.
