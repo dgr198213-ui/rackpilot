@@ -1,6 +1,7 @@
 import { useEffect, useMemo, useState } from "react";
 import { Link } from "wouter";
 import { ArrowLeft, Plus, Trash2, Save, AlertTriangle } from "lucide-react";
+import { rectanglePolygon, polygonsIntersect, polygonWithinBounds } from "../lib/apr-geometry";
 
 type Placement = { xMm: number | null; yMm: number | null; angleDeg: number | null };
 type Row = { id: string; name: string; bays: unknown[]; placement: Placement; footprintLengthMm: number | null; footprintDepthMm: number | null };
@@ -10,15 +11,8 @@ type OperationalZone = { id: string; name: string; kind: "vehicle_aisle" | "pede
 type Project = { schemaVersion: string; project: { name: string }; warehouse: { internalWidthMm: number | null; internalLengthMm: number | null }; rackConfigurations: Array<{ rows: Row[] }>; siteObstacles: Obstacle[]; mobileEnvelopes: MobileEnvelope[]; operationalZones: OperationalZone[]; operatingConditions?: { aisleRequirementMm: number | null } };
 const KEY = "rackpilot.apr.project.v1";
 const num = (v: string) => v.trim() === "" ? null : Number.isFinite(Number(v)) ? Number(v) : null;
-const corners = (x: number, y: number, w: number, d: number, a: number) => {
-  const r = a * Math.PI / 180, c = Math.cos(r), s = Math.sin(r);
-  return [[0,0],[w,0],[w,d],[0,d]].map(([px,py]) => [x + px*c - py*s, y + px*s + py*c]);
-};
-const axes = (poly: number[][]) => poly.map((p,i) => { const q=poly[(i+1)%poly.length]; return [-(q[1]-p[1]),q[0]-p[0]]; });
-const overlaps = (a: number[][], b: number[][]) => [...axes(a),...axes(b)].every(([nx,ny]) => {
-  const pa=a.map(([x,y])=>x*nx+y*ny), pb=b.map(([x,y])=>x*nx+y*ny);
-  return Math.max(...pa) >= Math.min(...pb)-1e-7 && Math.max(...pb) >= Math.min(...pa)-1e-7;
-});
+const corners = rectanglePolygon;
+const overlaps = polygonsIntersect;
 function Field({label,value,unit,onChange}:{label:string;value:number|null;unit:string;onChange:(v:number|null)=>void}) {
   return <label className="apr-field"><span>{label}</span><div><input type="number" step="any" value={value ?? ""} placeholder="Pendiente" onChange={e=>onChange(num(e.target.value))}/><small>{unit}</small></div></label>;
 }
@@ -35,24 +29,24 @@ export default function APRImplantation() {
   const checks=useMemo(()=>{
     if(!project||!rack)return [];
     const result:string[]=[];
-    const width=project.warehouse.internalWidthMm,length=project.warehouse.internalLengthMm;
+    const width=project.warehouse.internalWidthMm,length=project.warehouse.internalLengthMm;\n    const validWarehouse=width!==null&&length!==null&&Number.isFinite(width)&&Number.isFinite(length)&&width>0&&length>0;
     const rects=rack.rows.map(row=>({row,valid:row.placement.xMm!==null&&row.placement.yMm!==null&&row.placement.angleDeg!==null&&row.footprintLengthMm!==null&&row.footprintLengthMm>0&&row.footprintDepthMm!==null&&row.footprintDepthMm>0,poly:null as number[][]|null}));
-    for(const item of rects){const {row}=item;if(!item.valid){result.push(row.name+": posición, orientación y dimensiones exteriores de implantación pendientes.");continue;}item.poly=corners(row.placement.xMm!,row.placement.yMm!,row.footprintLengthMm!,row.footprintDepthMm!,row.placement.angleDeg!);if(width!==null&&length!==null&&item.poly.some(([x,y])=>x<0||y<0||x>width||y>length))result.push(row.name+": la huella declarada rebasa los límites interiores de la nave.");}
+    for(const item of rects){const {row}=item;if(!item.valid){result.push(row.name+": posición, orientación y dimensiones exteriores de implantación pendientes.");continue;}item.poly=corners(row.placement.xMm!,row.placement.yMm!,row.footprintLengthMm!,row.footprintDepthMm!,row.placement.angleDeg!);if(validWarehouse&&!polygonWithinBounds(item.poly,width!,length!))result.push(row.name+": la huella declarada rebasa los límites interiores de la nave.");}
     for(let i=0;i<rects.length;i++)for(let j=i+1;j<rects.length;j++)if(rects[i].poly&&rects[j].poly&&overlaps(rects[i].poly!,rects[j].poly!))result.push("Posible solape geométrico entre "+rects[i].row.name+" y "+rects[j].row.name+".");
-    for(const item of rects)if(item.poly)for(const obstacle of project.siteObstacles){if(obstacle.xMm===null||obstacle.yMm===null||obstacle.widthMm===null||obstacle.depthMm===null||obstacle.widthMm<=0||obstacle.depthMm<=0)continue;const op=corners(obstacle.xMm,obstacle.yMm,obstacle.widthMm,obstacle.depthMm,0);if(overlaps(item.poly,op))result.push("Posible solape entre "+item.row.name+" y el obstáculo "+obstacle.name+".");}
-    const mobile=project.mobileEnvelopes.map(item=>({item,poly:item.xMm!==null&&item.yMm!==null&&item.widthMm!==null&&item.widthMm>0&&item.depthMm!==null&&item.depthMm>0&&item.angleDeg!==null?corners(item.xMm,item.yMm,item.widthMm,item.depthMm,item.angleDeg):null}));
+    for(const item of rects)if(item.poly)for(const obstacle of project.siteObstacles){if(obstacle.xMm===null||obstacle.yMm===null||obstacle.widthMm===null||obstacle.depthMm===null||obstacle.widthMm<=0||obstacle.depthMm<=0)continue;const op=corners(obstacle.xMm,obstacle.yMm,obstacle.widthMm,obstacle.depthMm,0);if(op&&overlaps(item.poly,op))result.push("Posible solape entre "+item.row.name+" y el obstáculo "+obstacle.name+".");}
+    const mobile=project.mobileEnvelopes.map(item=>({item,poly:item.xMm!==null&&item.yMm!==null&&item.widthMm!==null&&item.depthMm!==null&&item.angleDeg!==null?corners(item.xMm,item.yMm,item.widthMm,item.depthMm,item.angleDeg):null}));
     for(const m of mobile){
       if(!m.poly){result.push(m.item.name+": posición, orientación o envolvente incompleta.");continue;}
       for(const obstacle of project.siteObstacles){
         if(obstacle.xMm===null||obstacle.yMm===null||obstacle.widthMm===null||obstacle.depthMm===null||obstacle.widthMm<=0||obstacle.depthMm<=0)continue;
-        if(overlaps(m.poly,corners(obstacle.xMm,obstacle.yMm,obstacle.widthMm,obstacle.depthMm,0)))result.push("Posible solape entre "+m.item.name+" y el obstáculo "+obstacle.name+".");
+        const obstaclePolygon=corners(obstacle.xMm,obstacle.yMm,obstacle.widthMm,obstacle.depthMm,0);if(obstaclePolygon&&overlaps(m.poly,obstaclePolygon))result.push("Posible solape entre "+m.item.name+" y el obstáculo "+obstacle.name+".");
       }
       if(m.item.kind==="handling_equipment")for(const rackRect of rects)if(rackRect.poly&&overlaps(m.poly,rackRect.poly))result.push("La envolvente declarada de "+m.item.name+" intersecta la huella de "+rackRect.row.name+".");
     }
-    for(const m of mobile)if(m.poly&&width!==null&&length!==null&&m.poly.some(([x,y])=>x<0||y<0||x>width||y>length))result.push(m.item.name+": la envolvente declarada rebasa los límites interiores de la nave.");
+    for(const m of mobile)if(m.poly&&validWarehouse&&!polygonWithinBounds(m.poly,width!,length!))result.push(m.item.name+": la envolvente declarada rebasa los límites interiores de la nave.");
     for(let i=0;i<mobile.length;i++)for(let j=i+1;j<mobile.length;j++){const left=mobile[i].poly;const right=mobile[j].poly;if(left&&right&&overlaps(left,right))result.push("Posible solape entre "+mobile[i].item.name+" y "+mobile[j].item.name+".");}
-    for(const zone of project.operationalZones){const valid=zone.xMm!==null&&zone.yMm!==null&&zone.widthMm!==null&&zone.widthMm>0&&zone.depthMm!==null&&zone.depthMm>0&&zone.angleDeg!==null;if(!valid){result.push(zone.name+": zona operativa incompleta; no se evalúa.");continue;}if(zone.kind==="vehicle_aisle"&&zone.requiredClearWidthMm!==null&&zone.widthMm! < zone.requiredClearWidthMm)result.push(zone.name+": anchura declarada inferior al requisito introducido. Comparación geométrica, no validación normativa.");const polygon=corners(zone.xMm!,zone.yMm!,zone.widthMm!,zone.depthMm!,zone.angleDeg!);if(width!==null&&length!==null&&polygon.some(([x,y])=>x<0||y<0||x>width||y>length))result.push(zone.name+": la zona rebasa el perímetro interior declarado.");if(zone.kind==="vehicle_aisle")for(const rr of rects)if(rr.poly&&overlaps(polygon,rr.poly))result.push(zone.name+": intersección con la huella de "+rr.row.name+".");for(const ob of project.siteObstacles){if(ob.xMm===null||ob.yMm===null||ob.widthMm===null||ob.depthMm===null||ob.widthMm<=0||ob.depthMm<=0)continue;if(overlaps(polygon,corners(ob.xMm,ob.yMm,ob.widthMm,ob.depthMm,0)))result.push(zone.name+": intersección con obstáculo "+ob.name+".");}}
-    if(width===null||length===null)result.push("Límites de nave incompletos: no se comprueba el encaje respecto al perímetro.");
+    for(const zone of project.operationalZones){const valid=zone.xMm!==null&&zone.yMm!==null&&zone.widthMm!==null&&zone.depthMm!==null&&zone.angleDeg!==null&&[zone.xMm,zone.yMm,zone.widthMm,zone.depthMm,zone.angleDeg].every(Number.isFinite)&&zone.widthMm>0&&zone.depthMm>0;if(!valid){result.push(zone.name+": zona operativa incompleta; no se evalúa.");continue;}if(zone.kind==="vehicle_aisle"&&zone.requiredClearWidthMm!==null&&Number.isFinite(zone.requiredClearWidthMm)&&zone.requiredClearWidthMm>0&&zone.widthMm! < zone.requiredClearWidthMm)result.push(zone.name+": anchura declarada inferior al requisito introducido. Comparación geométrica, no validación normativa.");const polygon=corners(zone.xMm!,zone.yMm!,zone.widthMm!,zone.depthMm!,zone.angleDeg!);if(validWarehouse&&!polygonWithinBounds(polygon,width!,length!))result.push(zone.name+": la zona rebasa el perímetro interior declarado.");if(zone.kind==="vehicle_aisle")for(const rr of rects)if(rr.poly&&overlaps(polygon,rr.poly))result.push(zone.name+": intersección con la huella de "+rr.row.name+".");for(const ob of project.siteObstacles){if(ob.xMm===null||ob.yMm===null||ob.widthMm===null||ob.depthMm===null||ob.widthMm<=0||ob.depthMm<=0)continue;const obstaclePolygon=corners(ob.xMm,ob.yMm,ob.widthMm,ob.depthMm,0);if(obstaclePolygon&&overlaps(polygon,obstaclePolygon))result.push(zone.name+": intersección con obstáculo "+ob.name+".");}}
+    if(!validWarehouse)result.push("Dimensiones interiores de nave ausentes, no finitas o no positivas: no se comprueba el encaje respecto al perímetro.");\n    for(const obstacle of project.siteObstacles){if(obstacle.xMm===null||obstacle.yMm===null||obstacle.widthMm===null||obstacle.depthMm===null||!Number.isFinite(obstacle.xMm)||!Number.isFinite(obstacle.yMm)||!Number.isFinite(obstacle.widthMm)||!Number.isFinite(obstacle.depthMm)||obstacle.widthMm<=0||obstacle.depthMm<=0)result.push(obstacle.name+": obstáculo incompleto o con dimensiones inválidas; no se evalúa.");}
     return result;
   },[project,rack]);
   const addObstacle=()=>{if(!project)return;save({...project,siteObstacles:[...project.siteObstacles,{id:crypto.randomUUID(),name:"Obstáculo "+(project.siteObstacles.length+1),xMm:null,yMm:null,widthMm:null,depthMm:null}]});};
