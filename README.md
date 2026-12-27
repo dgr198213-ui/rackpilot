@@ -51,7 +51,7 @@ La primera base del espacio APR permite registrar localmente:
 - Una o varias unidades de carga, con dimensiones y masa independientes.
 - Una configuración APR inicial con varias alineaciones y bahías editables.
 - Varios niveles de carga en la configuración APR inicial.
-- Vistas SVG en planta y alzado vinculadas a las alineaciones, bahías, luces y cotas de nivel declaradas; la escala se indica según la integridad de los datos.
+- Vistas SVG en planta, alzado y bastidor isométrico esquemático por alineación, vinculadas a bahías, niveles y despiece; las escalas y limitaciones se indican según los datos disponibles.
 - Validaciones geométricas básicas de identificación, luces, cotas, orden de niveles y coherencia del número de bahías.
 - Condiciones de operación y estado de los anclajes.
 - Equipo de manutención, pasillo y perfil de operación.
@@ -69,7 +69,7 @@ La primera base del espacio APR permite registrar localmente:
 
 El expediente exportado se considera documentación de diseño preliminar para revisión; no acredita el cálculo resistente ni la conformidad del sistema. El registro documental por componente está disponible como captura manual. La asociación automática de parámetros, capacidades y tablas del fabricante sigue pendiente y no se realiza en esta fase.
 
-APR-0 es una fase de **definición y captura de datos**. No calcula resistencia, no valida una configuración estructural y no emite declaraciones de conformidad ni certificados de aptitud para uso. La pantalla permite gestionar múltiples unidades de carga, niveles, alineaciones y bahías. Las vistas SVG muestran las alineaciones por separado y generan alzados frontales por alineación. Las proporciones se calculan solo cuando existen las dimensiones necesarias; de lo contrario se indica que el esquema no está a escala. Las vistas no representan perfiles, uniones, arriostramientos, placas base ni anclajes. Los proyectos JSON de los esquemas 0.1.0 y 0.2.0 se migran al esquema 0.3.0 al importarlos o cargarlos localmente. La migración conserva los datos previos y no inventa identificadores de fabricante ni referencias documentales.
+APR-0 es una fase de **definición y captura de datos**. No calcula resistencia, no valida una configuración estructural y no emite declaraciones de conformidad ni certificados de aptitud para uso. La pantalla permite gestionar múltiples unidades de carga, niveles, alineaciones y bahías. Las vistas SVG muestran las alineaciones por separado y generan alzados frontales por alineación. Las proporciones se calculan solo cuando existen las dimensiones necesarias; de lo contrario se indica que el esquema no está a escala. La vista de bastidor relaciona los componentes registrados con su trazabilidad documental, pero no asigna posiciones 3D inexistentes. No dibuja diagonales sin geometría documentada ni representa perfiles, uniones, placas base o anclajes. Los proyectos JSON de los esquemas 0.1.0 y 0.2.0 se migran al esquema 0.3.0 al importarlos o cargarlos localmente. La migración conserva los datos previos y no inventa identificadores de fabricante ni referencias documentales.
 
 ## Biblioteca documental incorporada como referencia de desarrollo
 
@@ -126,7 +126,7 @@ La ruta `/catalogo` presenta el directorio inicial de fabricantes y entidades, p
 - `docs/technical/apr-data-model.md`
 - `docs/technical/apr-data-model-0.3.md` — selección de fabricantes y referencias técnicas por componente.
 - `docs/technical/apr-data-model-0.4.md` — despiece preliminar, cantidades estimadas/manuales y migración de esquema.
-- `docs/technical/apr-drawings-specification.md` — alcance, reglas de escala y limitaciones de las vistas SVG APR.
+- `docs/technical/apr-drawings-specification.md` — alcance, reglas de escala y limitaciones de las vistas SVG APR y del bastidor isométrico.
 - `docs/technical/library-catalogue-baseline.md` — directorio documental de fabricantes, taxonomía de sistemas, documentos y reglas de importación.
 
 La documentación original y las tablas protegidas de fabricantes deben mantenerse en sus repositorios autorizados. No deben copiarse íntegramente a un repositorio público sin comprobar previamente los derechos y condiciones de uso y distribución.
