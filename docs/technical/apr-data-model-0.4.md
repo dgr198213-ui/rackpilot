@@ -15,7 +15,7 @@ Cada configuración contiene `components[]`. Cada registro conserva:
 - `manufacturerModel`: referencia de modelo declarada; no se infiere.
 - `quantity`: cantidad positiva o `null` mientras esté pendiente.
 - `unit`: `ud`, `m`, `set` u `other`.
-- `quantityOrigin`: `manual` o `estimated`. Ambos estados requieren intervención del usuario; `estimated` no significa cálculo automático.
+- `quantityOrigin`: `manual` o `estimated`. `estimated` identifica una cantidad generada por una regla geométrica explícitamente invocada por el usuario; no es un cálculo estructural ni se actualiza automáticamente al editar la geometría. Requiere revisión.
 - `location`: ubicación declarada dentro de la configuración.
 - `sourceReferenceId`: vínculo opcional a una referencia documental registrada en la misma configuración.
 - `notes`: aclaraciones y criterio utilizado para cantidades estimadas.
