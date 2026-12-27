@@ -1,7 +1,7 @@
 import { useEffect, useMemo, useState } from "react";
 import { Link } from "wouter";
 import { ArrowLeft, Plus, Trash2, Save, AlertTriangle } from "lucide-react";
-import { rectanglePolygon, polygonsIntersect, polygonWithinBounds } from "../lib/apr-geometry";
+import { rectanglePolygon, polygonsIntersect, polygonWithinBounds, type Point2D } from "../lib/apr-geometry";
 
 type Placement = { xMm: number | null; yMm: number | null; angleDeg: number | null };
 type Row = { id: string; name: string; bays: unknown[]; placement: Placement; footprintLengthMm: number | null; footprintDepthMm: number | null };
@@ -31,7 +31,7 @@ export default function APRImplantation() {
     const result:string[]=[];
     const width=project.warehouse.internalWidthMm,length=project.warehouse.internalLengthMm;
     const validWarehouse=width!==null&&length!==null&&Number.isFinite(width)&&Number.isFinite(length)&&width>0&&length>0;
-    const rects=rack.rows.map(row=>({row,valid:row.placement.xMm!==null&&row.placement.yMm!==null&&row.placement.angleDeg!==null&&row.footprintLengthMm!==null&&row.footprintLengthMm>0&&row.footprintDepthMm!==null&&row.footprintDepthMm>0&&[row.placement.xMm,row.placement.yMm,row.placement.angleDeg,row.footprintLengthMm,row.footprintDepthMm].every(Number.isFinite),poly:null as number[][]|null}));
+    const rects=rack.rows.map(row=>({row,valid:row.placement.xMm!==null&&row.placement.yMm!==null&&row.placement.angleDeg!==null&&row.footprintLengthMm!==null&&row.footprintLengthMm>0&&row.footprintDepthMm!==null&&row.footprintDepthMm>0&&[row.placement.xMm,row.placement.yMm,row.placement.angleDeg,row.footprintLengthMm,row.footprintDepthMm].every(Number.isFinite),poly:null as Point2D[]|null}));
     for(const item of rects){const {row}=item;if(!item.valid){result.push(row.name+": posición, orientación y dimensiones exteriores de implantación pendientes o inválidas.");continue;}item.poly=corners(row.placement.xMm!,row.placement.yMm!,row.footprintLengthMm!,row.footprintDepthMm!,row.placement.angleDeg!);if(!item.poly){result.push(row.name+": geometría no finita o inválida; no se evalúa.");continue;}if(validWarehouse&&!polygonWithinBounds(item.poly,width!,length!))result.push(row.name+": la huella declarada rebasa los límites interiores de la nave.");}
     for(let i=0;i<rects.length;i++)for(let j=i+1;j<rects.length;j++)if(rects[i].poly&&rects[j].poly&&overlaps(rects[i].poly!,rects[j].poly!))result.push("Posible solape geométrico entre "+rects[i].row.name+" y "+rects[j].row.name+".");
     for(const item of rects)if(item.poly)for(const obstacle of project.siteObstacles){if(obstacle.xMm===null||obstacle.yMm===null||obstacle.widthMm===null||obstacle.depthMm===null||![obstacle.xMm,obstacle.yMm,obstacle.widthMm,obstacle.depthMm].every(Number.isFinite)||obstacle.widthMm<=0||obstacle.depthMm<=0)continue;const op=corners(obstacle.xMm,obstacle.yMm,obstacle.widthMm,obstacle.depthMm,0);if(op&&overlaps(item.poly,op))result.push("Posible solape entre "+item.row.name+" y el obstáculo "+obstacle.name+".");}
