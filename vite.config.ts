@@ -6,6 +6,7 @@ import react from "@vitejs/plugin-react";
 const projectRoot = path.dirname(fileURLToPath(import.meta.url));
 const routePages = [
   "calculadora",
+  "proyecto-apr",
   "tipos-de-racks",
   "capacidad-de-carga",
   "layouts",
