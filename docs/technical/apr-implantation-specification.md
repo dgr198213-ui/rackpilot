@@ -46,13 +46,14 @@ Cada zona se define mediante tipo, nombre, coordenadas X/Y, anchura, longitud, o
 
 Los equipos de manutención admiten fabricante, modelo, anchura de pasillo declarada por el fabricante y referencia documental separada en documento, revisión y página/tabla. La presencia de esos campos no verifica la fuente ni su correspondencia con el equipo real.
 
-## Evolución pendiente
+## Exportación al expediente (implementada en APR 0.7.0)\n\nEl expediente imprimible incorpora el plano general cuando las dimensiones interiores de nave son positivas. Se utiliza una escala uniforme ajustada al formato de impresión, con origen en la esquina interior inferior izquierda. Se incluyen tablas de obstáculos, objetos móviles y zonas operativas con coordenadas, dimensiones, orientación, procedencia y, para equipos, fabricante, modelo, anchura de pasillo declarada y referencia documental. Las geometrías incompletas se identifican como pendientes y no se representan. La exportación sigue siendo un plano de prediseño: no calcula recorridos ni certifica circulación segura.\n\n## Evolución pendiente
 
 - Obstáculos orientables y polígonos no rectangulares.
 - Pilares, puertas, muelles, instalaciones y zonas restringidas con clases propias.
 - Pasillos y zonas operativas definidas mediante requisitos de proyecto y fuentes verificadas.
 - Unidades de carga y equipos de manutención representados con geometría y envolventes de operación documentadas.
-- Exportación del plano general al expediente PDF.
+- Evolución a polígonos y obstáculos orientables.
+- Pruebas automatizadas de transformaciones, límites y detección de intersecciones.
 - Pruebas automatizadas de transformaciones, límites y detección de intersecciones.
 
 ## Seguridad técnica
