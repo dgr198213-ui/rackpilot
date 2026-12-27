@@ -1,6 +1,102 @@
 # RackPilot
 
-Sitio estático en español para explorar sistemas de racks, estimar posiciones de pallets y revisar conceptos de diseño de almacenes. No requiere backend, cuentas, bases de datos, claves de API ni servicios propietarios.
+**RackPilot es una herramienta web para conceptualizar, configurar y analizar preliminarmente sistemas de almacenaje industrial.** Su propósito es ayudar a técnicos e ingenieros a pasar de los datos de un almacén y sus unidades de carga a una configuración de almacenaje trazable, comprensible y, progresivamente, verificable.
+
+El proyecto se desarrolla como una plataforma modular. No es únicamente una calculadora de posiciones: debe servir como espacio de trabajo para definir proyectos, describir geometrías, organizar unidades de carga, configurar sistemas y fabricantes, documentar hipótesis y, en fases posteriores, incorporar verificaciones técnicas sustentadas en normativa y documentación de fabricante.
+
+> **Principio fundamental:** ningún resultado técnico debe presentarse como verificado si no se conocen y documentan sus datos de entrada, su fuente, la revisión aplicable y el método utilizado. Los datos desconocidos o no contrastados deben permanecer identificados como pendientes; nunca se sustituyen por valores inventados.
+
+## Objetivo del proyecto
+
+Construir una aplicación técnica modular que permita:
+
+1. **Definir el almacén y el proyecto:** identificación, emplazamiento, dimensiones, condiciones de operación y requisitos.
+2. **Describir las unidades de carga:** dimensiones, masa, configuración y características relevantes.
+3. **Configurar sistemas de almacenaje:** geometría, bastidores, módulos, bahías, niveles, largueros, accesorios y equipos asociados.
+4. **Consultar información de fabricantes:** catálogos y parámetros vinculados a fabricante, familia, modelo, configuración y revisión documental.
+5. **Representar la solución:** vistas y despieces que permitan comprender la configuración y revisar sus dimensiones.
+6. **Evaluar técnicamente la solución:** incorporar progresivamente acciones, combinaciones y verificaciones estructurales mediante métodos documentados y fuentes trazables.
+7. **Generar documentación:** conservar los datos de entrada, hipótesis, fuentes, resultados, advertencias y revisiones del proyecto.
+
+## Alcance funcional previsto
+
+La arquitectura contempla un espacio común de proyecto y módulos técnicos especializados. Entre las tipologías previstas se encuentran:
+
+- **APR / paletización convencional:** sistema de referencia para desarrollar el modelo de proyecto, geometría y configuración.
+- **Compactación:** drive-in, sistemas shuttle y bases móviles.
+- **Cantiléver.**
+- **Dinámica:** pallet live y push-back.
+- **Picking y estantería ligera/longspan.**
+- **Entreplantas y sistemas multinivel.**
+- **Almacenaje automático y autoportante (AS/RS).**
+
+La lista expresa el alcance previsto de la plataforma, no significa que todos los módulos estén implementados ni que sus cálculos estén validados.
+
+## Estado actual
+
+### Base de la aplicación
+
+- Sitio web estático en español.
+- Interfaz construida con React, TypeScript, Vite y Wouter.
+- No requiere actualmente backend, cuentas de usuario, base de datos ni claves de API.
+- La calculadora general existente ofrece estimaciones preliminares y no constituye un cálculo estructural.
+
+### Espacio de trabajo APR — fase APR-0
+
+La primera base del espacio APR permite registrar localmente:
+
+- Identificación del proyecto, cliente y emplazamiento.
+- Geometría general del almacén.
+- Una unidad de carga inicial.
+- Una configuración APR inicial y sus parámetros básicos.
+- Primer nivel de carga y condiciones de operación.
+- Equipo de manutención, pasillo y perfil de operación.
+- Estado de los anclajes.
+- Campos pendientes de completar.
+- Guardado local, importación y exportación de datos en JSON.
+
+APR-0 es una fase de **definición y captura de datos**. No calcula resistencia, no valida una configuración estructural y no emite declaraciones de conformidad ni certificados de aptitud para uso. La representación completa de múltiples bastidores, bahías, niveles y unidades de carga, así como las vistas de planta y alzado, forman parte de la evolución prevista.
+
+## Criterios de rigor técnico y trazabilidad
+
+RackPilot debe distinguir explícitamente entre:
+
+- **Requisito normativo o reglamentario:** fuente, edición y apartado aplicable identificados.
+- **Dato de fabricante:** fabricante, producto, modelo, configuración y revisión documental identificados.
+- **Dato del proyecto:** valor aportado o medido para la instalación concreta.
+- **Hipótesis de cálculo:** supuesto adoptado, justificación y responsable.
+- **Criterio interno:** regla de trabajo que no debe confundirse con una obligación normativa.
+- **Dato pendiente o no verificado:** información insuficiente para ejecutar o cerrar una comprobación.
+
+Las normas, manuales, catálogos y tablas de capacidad no son intercambiables. No se deben extrapolar capacidades entre fabricantes, modelos o configuraciones. Una tabla solo puede utilizarse cuando se ha identificado su ámbito de aplicación y se conocen las condiciones asociadas.
+
+Los resultados deberán expresar su estado real: estimación, pendiente, bloqueado por falta de datos, no ejecutado, no satisfecho o satisfecho dentro del alcance efectivamente verificado. Una comprobación parcial no equivale a una declaración global de seguridad o conformidad.
+
+La aplicación está concebida como herramienta de apoyo al trabajo técnico. No sustituye la inspección física, la documentación original del fabricante, el juicio profesional ni la revisión y firma de un técnico competente cuando sean necesarias.
+
+## Desarrollo por fases
+
+La evolución se plantea de forma incremental:
+
+1. **Definición del proyecto y datos (APR-0):** identificación, geometría, unidades de carga, configuración inicial, persistencia e intercambio JSON.
+2. **Modelo geométrico:** múltiples bastidores, bahías, niveles y unidades de carga; vistas de planta, alzado y despiece.
+3. **Catálogo técnico:** incorporación controlada de datos de fabricantes con procedencia y revisión.
+4. **Modelo de acciones:** definición documentada de acciones, hipótesis y combinaciones aplicables.
+5. **Verificaciones estructurales:** implementación por tipología, con métodos, parámetros y límites de aplicación trazables.
+6. **Informes técnicos:** generación de documentación reproducible con entradas, fuentes, hipótesis, resultados y advertencias.
+
+Cada fase debe validarse antes de utilizar sus resultados como entrada de una fase posterior. La existencia de una pantalla o de un campo de datos no implica que la función técnica correspondiente esté implementada.
+
+## Documentación técnica
+
+La documentación de gobierno normativo, especificación del módulo APR, registro de fuentes y modelo de datos se encuentra en:
+
+- `docs/technical/normative-governance.md`
+- `docs/technical/apr-module-specification.md`
+- `docs/technical/source-register-and-traceability.md`
+- `docs/technical/apr-data-model.md`
+
+La documentación original y las tablas protegidas de fabricantes deben mantenerse en sus repositorios autorizados. No deben copiarse íntegramente a un repositorio público sin comprobar previamente los derechos y condiciones de uso y distribución.
 
 ## Requisitos
 
@@ -28,4 +124,6 @@ El resultado estático se genera en `dist/public/` y puede alojarse en cualquier
 
 El repositorio incluye un workflow que compila el sitio para su ruta de proyecto y lo publica con GitHub Pages. En GitHub, habilite **Settings → Pages → Build and deployment → GitHub Actions**. El workflow se ejecuta al subir cambios a `main` y publica `dist/public/`.
 
-La calculadora ofrece una estimación preliminar educativa. No sustituye un plano de ingeniería, la ficha del fabricante ni una revisión de seguridad.
+---
+
+**Definición resumida:** RackPilot aspira a ser un entorno modular y trazable para definir, configurar, representar y evaluar técnicamente sistemas de almacenaje industrial, desde los datos iniciales del almacén hasta verificaciones documentadas. La prioridad es la fiabilidad de los datos y de los métodos; nunca aparentar una validación que todavía no existe.
