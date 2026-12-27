@@ -28,7 +28,7 @@ function isRecord(value: unknown): value is Record<string, unknown> {
   return typeof value === "object" && value !== null && !Array.isArray(value);
 }
 function isNullableNumber(value: unknown): boolean {
-  return value === null || (typeof value === "number" && Number.isFinite(value));
+  return value === null || (typeof value === "number" && Number.isFinite(value) && value >= 0);
 }
 function isText(value: unknown): value is string { return typeof value === "string"; }
 function isLoadUnit(value: unknown): value is LoadUnit {
@@ -45,17 +45,17 @@ function isProjectData(value: unknown): value is Project {
       value.app.name !== "RackPilot" || !isText(value.app.version) ||
       !isRecord(value.project) || !isText(value.project.id) || !isText(value.project.name) ||
       !isText(value.project.reference) || !isText(value.project.client) ||
-      !isText(value.project.location) || typeof value.project.revision !== "number" ||
+      !isText(value.project.location) || !Number.isInteger(value.project.revision) || value.project.revision < 1 ||
       value.project.status !== "draft" || !isRecord(value.warehouse) ||
       !isNullableNumber(value.warehouse.internalWidthMm) ||
       !isNullableNumber(value.warehouse.internalLengthMm) ||
       !isNullableNumber(value.warehouse.clearHeightMm) ||
-      !Array.isArray(value.loadUnits) || !value.loadUnits.every(isLoadUnit) ||
+      !Array.isArray(value.loadUnits) || value.loadUnits.length < 1 || !value.loadUnits.every(isLoadUnit) ||
       !isRecord(value.operatingConditions) ||
       !isText(value.operatingConditions.handlingEquipment) ||
       !isNullableNumber(value.operatingConditions.aisleRequirementMm) ||
       !isText(value.operatingConditions.operationProfile) ||
-      !Array.isArray(value.rackConfigurations) ||
+      !Array.isArray(value.rackConfigurations) || value.rackConfigurations.length < 1 ||
       !value.rackConfigurations.every((rack) => isRecord(rack) &&
         isText(rack.id) && rack.systemType === "APR" &&
         isText(rack.manufacturer) && isText(rack.family) && isText(rack.model) &&
