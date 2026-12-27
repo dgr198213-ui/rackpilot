@@ -62,6 +62,7 @@ La primera base del espacio APR permite registrar localmente:
 - Registro de referencias técnicas por componente: código, documento, revisión, página/tabla, URL o ruta y estado de revisión.
 - Despiece técnico preliminar editable: puntales, diagonales, largueros, conectores, placas base, anclajes, protecciones, accesorios y otros elementos.
 - Registro por elemento de código, descripción, modelo, cantidad, unidad, origen de cantidad, ubicación, notas y referencia documental vinculada.
+- Propuesta geométrica preliminar de puntales y largueros basada en alineaciones, bahías y niveles; las reglas y supuestos se identifican y requieren revisión.
 - Migración automática de proyectos 0.3.0 al esquema 0.4.0, añadiendo un despiece vacío sin inventar componentes ni cantidades.
 - Migración automática de proyectos APR 0.1.0 y 0.2.0 al esquema 0.3.0, conservando los datos anteriores y dejando vacíos los nuevos campos no conocidos.
 - Copia local de recuperación cuando se detecta un JSON guardado incompatible.
