@@ -60,6 +60,9 @@ La primera base del espacio APR permite registrar localmente:
 - Generación de un expediente preliminar imprimible desde el navegador y guardable como PDF, con identificación, almacén, unidades de carga, configuración, operación, pendientes y revisión requerida por ingeniería.
 - Selección de fabricantes APR desde el catálogo compartido, con captura de familia y modelo exactos.
 - Registro de referencias técnicas por componente: código, documento, revisión, página/tabla, URL o ruta y estado de revisión.
+- Despiece técnico preliminar editable: puntales, diagonales, largueros, conectores, placas base, anclajes, protecciones, accesorios y otros elementos.
+- Registro por elemento de código, descripción, modelo, cantidad, unidad, origen de cantidad, ubicación, notas y referencia documental vinculada.
+- Migración automática de proyectos 0.3.0 al esquema 0.4.0, añadiendo un despiece vacío sin inventar componentes ni cantidades.
 - Migración automática de proyectos APR 0.1.0 y 0.2.0 al esquema 0.3.0, conservando los datos anteriores y dejando vacíos los nuevos campos no conocidos.
 - Copia local de recuperación cuando se detecta un JSON guardado incompatible.
 
@@ -120,6 +123,7 @@ La ruta `/catalogo` presenta el directorio inicial de fabricantes y entidades, p
 - `docs/technical/source-register-and-traceability.md`
 - `docs/technical/apr-data-model.md`
 - `docs/technical/apr-data-model-0.3.md` — selección de fabricantes y referencias técnicas por componente.
+- `docs/technical/apr-data-model-0.4.md` — despiece preliminar, cantidades manuales y migración de esquema.
 - `docs/technical/library-catalogue-baseline.md` — directorio documental de fabricantes, taxonomía de sistemas, documentos y reglas de importación.
 
 La documentación original y las tablas protegidas de fabricantes deben mantenerse en sus repositorios autorizados. No deben copiarse íntegramente a un repositorio público sin comprobar previamente los derechos y condiciones de uso y distribución.
