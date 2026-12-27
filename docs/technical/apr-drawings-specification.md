@@ -34,3 +34,8 @@ No se dibujan secciones de puntales/largueros, diagonales, uniones, placas base,
 
 ## Base documental
 El desarrollo toma como marco funcional la clasificación de componentes y la separación entre especificación, geometría/tolerancias y diseño estructural reflejada en el inventario documental de la biblioteca (UNE-EN 15629, UNE-EN 15620 y UNE-EN 15512, respectivamente). No incorpora valores numéricos normativos ni reproduce contenido protegido. La edición y aplicabilidad de cada norma deben confirmarse contra la fuente oficial y el proyecto concreto.
+
+
+## Control de fuentes consultadas
+
+El inventario de archivos normativos y técnicos efectivamente identificados, junto con sus estados y huecos documentales, se mantiene en `normative-library-inventory.md`. En particular, el archivo de trabajo contiene una copia identificada de UNE-EN 15512:2021+A1 (octubre de 2024) y no contiene un PDF primario de UNE-EN 15620. Por ello, esta vista no implementa tolerancias ni holguras normativas.
