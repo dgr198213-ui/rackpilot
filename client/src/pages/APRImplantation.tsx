@@ -25,7 +25,7 @@ function Field({label,value,unit,onChange}:{label:string;value:number|null;unit:
 export default function APRImplantation() {
   const [project,setProject]=useState<Project|null>(null);
   const [message,setMessage]=useState("");
-  useEffect(()=>{try{const raw=localStorage.getItem(KEY);if(!raw){setMessage("No hay un proyecto APR guardado en este navegador.");return;}const p=JSON.parse(raw) as Project;if(p.schemaVersion!=="0.7.0"||!p.rackConfigurations?.[0]?.rows){setMessage("El proyecto no tiene el esquema APR 0.6.0. Abra primero Proyecto APR para actualizarlo.");return;}setProject(p);}catch{setMessage("No se pudo leer el proyecto local.");}},[]);
+  useEffect(()=>{try{const raw=localStorage.getItem(KEY);if(!raw){setMessage("No hay un proyecto APR guardado en este navegador.");return;}const p=JSON.parse(raw) as Project;if(p.schemaVersion!=="0.7.0"||!p.rackConfigurations?.[0]?.rows){setMessage("El proyecto no tiene el esquema APR 0.7.0. Abra primero Proyecto APR para migrarlo.");return;}setProject(p);}catch{setMessage("No se pudo leer el proyecto local.");}},[]);
   const rack=project?.rackConfigurations[0];
   const save=(next:Project)=>{setProject(next);try{localStorage.setItem(KEY,JSON.stringify(next));setMessage("Implantación guardada localmente.");}catch{setMessage("No se pudo guardar. Exporte una copia del proyecto desde Proyecto APR.");}};
   const updateRow=(id:string,patch:Partial<Row>)=>{if(!project||!rack)return;save({...project,rackConfigurations:project.rackConfigurations.map((r,i)=>i===0?{...r,rows:r.rows.map(row=>row.id===id?{...row,...patch}:row)}:r)});};
