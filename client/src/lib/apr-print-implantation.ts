@@ -33,7 +33,7 @@ export function buildAPRPrintImplantation(project: PrintProject): string {
   const obstacles = project.siteObstacles ?? [];
   const envelopes = project.mobileEnvelopes ?? [];
   const zones = project.operationalZones ?? [];
-  const drawable = width !== null && width > 0 && length !== null && length > 0;
+  const drawable = width !== null && length !== null && Number.isFinite(width) && Number.isFinite(length) && width > 0 && length > 0;
   let plan = '<p class="muted">Plano no disponible a escala: faltan dimensiones interiores positivas de anchura y longitud de nave.</p>';
   if (drawable) {
     const viewWidth = 900, viewHeight = 560, margin = 24;
@@ -48,7 +48,7 @@ export function buildAPRPrintImplantation(project: PrintProject): string {
       completeRect(item) ? polygon(corners(item.xMm, item.yMm, item.widthMm, item.depthMm, item.angleDeg ?? 0), fill, stroke, label, dashed) : "";
     const rackShapes = rows.map(row => {
       const p = row.placement;
-      if (p.xMm === null || p.yMm === null || p.angleDeg === null || row.footprintLengthMm === null || row.footprintDepthMm === null || row.footprintLengthMm <= 0 || row.footprintDepthMm <= 0) return "";
+      if (p.xMm === null || p.yMm === null || p.angleDeg === null || row.footprintLengthMm === null || row.footprintDepthMm === null || ![p.xMm, p.yMm, p.angleDeg, row.footprintLengthMm, row.footprintDepthMm].every(Number.isFinite) || row.footprintLengthMm <= 0 || row.footprintDepthMm <= 0) return "";
       return polygon(corners(p.xMm, p.yMm, row.footprintLengthMm, row.footprintDepthMm, p.angleDeg), "#c6d9d0", "#31594e", row.name);
     }).join("");
     const obstacleShapes = obstacles.map(item => rectPolygon(item, "#e9b7a5", "#9b4c35", item.name)).join("");
@@ -68,7 +68,7 @@ export function buildAPRPrintImplantation(project: PrintProject): string {
   const envelopeRows = envelopes.length ? envelopes.map(o => `<tr><td>${o.kind === "load_unit" ? "Unidad de carga" : "Equipo de manutención"}</td><td>${escapeHtml(o.name)}</td><td>${fmt(o.xMm)}</td><td>${fmt(o.yMm)}</td><td>${fmt(o.widthMm)}</td><td>${fmt(o.depthMm)}</td><td>${fmt(o.angleDeg ?? null, "°")}</td><td>${escapeHtml(o.source || "Pendiente")}</td><td>${escapeHtml(o.manufacturer || "—")}</td><td>${escapeHtml(o.model || "—")}</td><td>${fmt(o.operatingAisleMm)}</td><td>${escapeHtml(o.documentRevision || "Pendiente")}</td><td>${escapeHtml(o.documentLocation || "Pendiente")}</td></tr>`).join("") : '<tr><td colspan="13">No se han registrado unidades de carga ni equipos situados.</td></tr>';
   const zoneRows = zones.length ? zones.map(z => `<tr><td>${({ vehicle_aisle: "Pasillo de carretillas", pedestrian: "Paso peatonal", loading: "Carga/descarga", restricted: "Zona restringida" })[z.kind]}</td><td>${escapeHtml(z.name)}</td><td>${fmt(z.xMm)}</td><td>${fmt(z.yMm)}</td><td>${fmt(z.widthMm)}</td><td>${fmt(z.depthMm)}</td><td>${fmt(z.angleDeg ?? null, "°")}</td><td>${fmt(z.requiredClearWidthMm)}</td><td>${escapeHtml(z.source || "Pendiente")}</td></tr>`).join("") : '<tr><td colspan="9">No se han registrado zonas operativas.</td></tr>';
   const incomplete = [
-    ...rows.filter(r => r.placement.xMm === null || r.placement.yMm === null || r.placement.angleDeg === null || r.footprintLengthMm === null || r.footprintDepthMm === null).map(r => `Alineación «${r.name}»: geometría de implantación incompleta; no se representa en el plano.`),
+    ...rows.filter(r => r.placement.xMm === null || r.placement.yMm === null || r.placement.angleDeg === null || r.footprintLengthMm === null || r.footprintDepthMm === null || ![r.placement.xMm, r.placement.yMm, r.placement.angleDeg, r.footprintLengthMm, r.footprintDepthMm].every(Number.isFinite) || r.footprintLengthMm <= 0 || r.footprintDepthMm <= 0).map(r => `Alineación «${r.name}»: geometría de implantación incompleta; no se representa en el plano.`),
     ...obstacles.filter(o => !completeRect(o)).map(o => `Obstáculo «${o.name}»: geometría incompleta; no se representa en el plano.`),
     ...envelopes.filter(o => !completeRect(o)).map(o => `Objeto «${o.name}»: geometría incompleta; no se representa en el plano.`),
     ...zones.filter(z => !completeRect(z)).map(z => `Zona «${z.name}»: geometría incompleta; no se representa en el plano.`)
