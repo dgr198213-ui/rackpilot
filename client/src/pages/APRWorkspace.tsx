@@ -1,0 +1,79 @@
+import { useEffect, useMemo, useRef, useState } from "react";
+import { ArrowLeft, Download, FileJson, FolderOpen, Plus, Save, ShieldAlert, Trash2 } from "lucide-react";
+import { Link } from "wouter";
+
+type LoadUnit = { id: string; name: string; widthMm: number | null; depthMm: number | null; heightMm: number | null; massKg: number | null };
+type Level = { id: string; elevationMm: number | null; beamLengthMm: number | null; pallets: number | null };
+type Project = {
+  schemaVersion: "0.1.0"; app: { name: "RackPilot"; version: string }; exportedAt?: string;
+  project: { id: string; name: string; reference: string; client: string; location: string; revision: number; status: "draft" };
+  warehouse: { internalWidthMm: number | null; internalLengthMm: number | null; clearHeightMm: number | null };
+  loadUnits: LoadUnit[];
+  operatingConditions: { handlingEquipment: string; aisleRequirementMm: number | null; operationProfile: string };
+  rackConfigurations: Array<{ id: string; systemType: "APR"; manufacturer: string; family: string; model: string; overallHeightMm: number | null; frameDepthMm: number | null; bayCount: number | null; levels: Level[]; anchorageStatus: "unknown" | "documented" | "pending_review" }>;
+  assumptions: string[]; validationIssues: Array<{ code: string; severity: "blocking" | "warning"; message: string }>; checkRuns: never[];
+};
+const blankProject = (): Project => ({
+  schemaVersion: "0.1.0", app: { name: "RackPilot", version: "1.1.0" },
+  project: { id: crypto.randomUUID(), name: "Nuevo proyecto APR", reference: "", client: "", location: "", revision: 1, status: "draft" },
+  warehouse: { internalWidthMm: null, internalLengthMm: null, clearHeightMm: null },
+  loadUnits: [{ id: crypto.randomUUID(), name: "Palet 1", widthMm: null, depthMm: null, heightMm: null, massKg: null }],
+  operatingConditions: { handlingEquipment: "", aisleRequirementMm: null, operationProfile: "" },
+  rackConfigurations: [{ id: crypto.randomUUID(), systemType: "APR", manufacturer: "", family: "", model: "", overallHeightMm: null, frameDepthMm: null, bayCount: null, levels: [{ id: crypto.randomUUID(), elevationMm: null, beamLengthMm: null, pallets: null }], anchorageStatus: "unknown" }],
+  assumptions: [], validationIssues: [], checkRuns: []
+});
+const STORAGE_KEY = "rackpilot.apr.project.v1";
+function numeric(value: string): number | null { if (!value.trim()) return null; const n = Number(value); return Number.isFinite(n) ? n : null; }
+function NumberField({ label, unit, value, onChange }: { label: string; unit: string; value: number | null; onChange: (v: number | null) => void }) {
+  return <label className="apr-field"><span>{label}</span><div><input type="number" min="0" step="any" value={value ?? ""} onChange={e => onChange(numeric(e.target.value))} placeholder="Sin definir"/><small>{unit}</small></div></label>;
+}
+export default function APRWorkspace() {
+  const [project, setProject] = useState<Project>(() => {
+    try { const saved = localStorage.getItem(STORAGE_KEY); return saved ? JSON.parse(saved) as Project : blankProject(); } catch { return blankProject(); }
+  });
+  const [savedAt, setSavedAt] = useState<string>("");
+  const fileRef = useRef<HTMLInputElement>(null);
+  useEffect(() => { localStorage.setItem(STORAGE_KEY, JSON.stringify(project)); setSavedAt(new Date().toLocaleTimeString()); }, [project]);
+  const issues = useMemo(() => {
+    const out: string[] = [];
+    if (!project.project.name.trim()) out.push("El proyecto necesita un nombre.");
+    for (const [label, value] of Object.entries(project.warehouse)) if (value !== null && value <= 0) out.push(`La dimensión de almacén ${label} debe ser mayor que cero.`);
+    const rack = project.rackConfigurations[0];
+    if (rack && (!rack.manufacturer.trim() || !rack.family.trim() || !rack.model.trim())) out.push("Identificación de fabricante, familia y modelo APR incompleta.");
+    if (rack && (rack.overallHeightMm === null || rack.frameDepthMm === null || rack.bayCount === null)) out.push("Geometría principal del rack APR incompleta.");
+    if (rack?.anchorageStatus === "unknown") out.push("Condición de anclaje desconocida.");
+    if (project.loadUnits.some(x => x.massKg === null || x.widthMm === null || x.depthMm === null || x.heightMm === null)) out.push("La unidad de carga tiene dimensiones o masa pendientes.");
+    return out;
+  }, [project]);
+  const update = <K extends keyof Project>(key: K, value: Project[K]) => setProject(p => ({ ...p, [key]: value }));
+  const exportJson = () => {
+    const blob = new Blob([JSON.stringify({ ...project, exportedAt: new Date().toISOString() }, null, 2)], { type: "application/json" });
+    const url = URL.createObjectURL(blob); const a = document.createElement("a"); a.href = url; a.download = `${(project.project.reference || project.project.name || "rackpilot-apr").replace(/[^a-z0-9-_]+/gi, "-")}.json`; a.click(); URL.revokeObjectURL(url);
+  };
+  const importJson = async (file?: File) => {
+    if (!file) return;
+    try {
+      const parsed = JSON.parse(await file.text()) as Project;
+      if (parsed.schemaVersion !== "0.1.0" || !parsed.project || !parsed.warehouse || !Array.isArray(parsed.rackConfigurations)) throw new Error("Formato no compatible.");
+      setProject(parsed); alert("Proyecto importado y guardado localmente.");
+    } catch (error) { alert(error instanceof Error ? error.message : "No se pudo importar el archivo."); }
+    if (fileRef.current) fileRef.current.value = "";
+  };
+  const rack = project.rackConfigurations[0];
+  const setRack = (patch: Partial<Project["rackConfigurations"][number]>) => update("rackConfigurations", project.rackConfigurations.map((r, i) => i === 0 ? { ...r, ...patch } : r));
+  const unit = project.loadUnits[0];
+  const setUnit = (patch: Partial<LoadUnit>) => update("loadUnits", project.loadUnits.map((r, i) => i === 0 ? { ...r, ...patch } : r));
+  const setLevel = (patch: Partial<Level>) => setRack({ levels: rack.levels.map((r, i) => i === 0 ? { ...r, ...patch } : r) });
+  return <main className="apr-page">
+    <div className="apr-topbar"><Link href="/"><ArrowLeft size={16}/> Volver a RackPilot</Link><span>APR-0 · ESPACIO DE TRABAJO</span></div>
+    <div className="apr-heading"><div><span className="eyebrow">PROYECTO TÉCNICO / PALetIZACIÓN CONVENCIONAL</span><h1>Proyecto APR</h1><p>Defina la geometría, unidad de carga, configuración y procedencia de los datos. Esta fase organiza el proyecto; todavía no realiza cálculo resistente.</p></div><div className="apr-actions"><button onClick={() => fileRef.current?.click()}><FolderOpen size={16}/> Importar JSON</button><button onClick={exportJson}><Download size={16}/> Exportar JSON</button><button className="primary" onClick={() => setProject(blankProject())}><Plus size={16}/> Nuevo</button><input ref={fileRef} type="file" accept="application/json,.json" hidden onChange={e => void importJson(e.target.files?.[0])}/></div></div>
+    <div className="apr-status"><span><Save size={15}/> Guardado local automático {savedAt && `· ${savedAt}`}</span><span><FileJson size={15}/> Esquema 0.1.0</span><span><ShieldAlert size={15}/> Sin cálculo estructural</span></div>
+    <section className="apr-panel"><div className="apr-panel-title"><span>01</span><div><h2>Identificación del proyecto</h2><p>Datos administrativos y de trazabilidad.</p></div></div><div className="apr-grid"><label className="apr-field"><span>Nombre del proyecto</span><input value={project.project.name} onChange={e => update("project", { ...project.project, name: e.target.value })}/></label><label className="apr-field"><span>Referencia</span><input value={project.project.reference} onChange={e => update("project", { ...project.project, reference: e.target.value })}/></label><label className="apr-field"><span>Cliente</span><input value={project.project.client} onChange={e => update("project", { ...project.project, client: e.target.value })}/></label><label className="apr-field"><span>Emplazamiento</span><input value={project.project.location} onChange={e => update("project", { ...project.project, location: e.target.value })}/></label></div></section>
+    <section className="apr-panel"><div className="apr-panel-title"><span>02</span><div><h2>Geometría del almacén</h2><p>Introduzca dimensiones interiores conocidas. Los campos vacíos no se suponen.</p></div></div><div className="apr-grid three"><NumberField label="Anchura interior" unit="mm" value={project.warehouse.internalWidthMm} onChange={v => update("warehouse", { ...project.warehouse, internalWidthMm: v })}/><NumberField label="Longitud interior" unit="mm" value={project.warehouse.internalLengthMm} onChange={v => update("warehouse", { ...project.warehouse, internalLengthMm: v })}/><NumberField label="Altura libre" unit="mm" value={project.warehouse.clearHeightMm} onChange={v => update("warehouse", { ...project.warehouse, clearHeightMm: v })}/></div></section>
+    <section className="apr-panel"><div className="apr-panel-title"><span>03</span><div><h2>Unidad de carga</h2><p>Una unidad de carga de referencia. Se ampliará a múltiples tipos en la siguiente iteración.</p></div></div><div className="apr-grid"><label className="apr-field"><span>Identificación</span><input value={unit?.name ?? ""} onChange={e => setUnit({ name: e.target.value })}/></label><NumberField label="Ancho" unit="mm" value={unit?.widthMm ?? null} onChange={v => setUnit({ widthMm: v })}/><NumberField label="Profundidad" unit="mm" value={unit?.depthMm ?? null} onChange={v => setUnit({ depthMm: v })}/><NumberField label="Altura total" unit="mm" value={unit?.heightMm ?? null} onChange={v => setUnit({ heightMm: v })}/><NumberField label="Masa bruta" unit="kg" value={unit?.massKg ?? null} onChange={v => setUnit({ massKg: v })}/></div></section>
+    <section className="apr-panel"><div className="apr-panel-title"><span>04</span><div><h2>Configuración APR</h2><p>Identifique el sistema y los datos de catálogo. No se asignan propiedades mecánicas por defecto.</p></div></div><div className="apr-grid"><label className="apr-field"><span>Fabricante</span><input value={rack.manufacturer} onChange={e => setRack({ manufacturer: e.target.value })} placeholder="Pendiente de identificar"/></label><label className="apr-field"><span>Familia</span><input value={rack.family} onChange={e => setRack({ family: e.target.value })} placeholder="Familia de producto"/></label><label className="apr-field"><span>Modelo / referencia</span><input value={rack.model} onChange={e => setRack({ model: e.target.value })} placeholder="Referencia exacta"/></label><NumberField label="Altura total" unit="mm" value={rack.overallHeightMm} onChange={v => setRack({ overallHeightMm: v })}/><NumberField label="Profundidad de bastidor" unit="mm" value={rack.frameDepthMm} onChange={v => setRack({ frameDepthMm: v })}/><NumberField label="Número de bahías" unit="unidades" value={rack.bayCount} onChange={v => setRack({ bayCount: v })}/><label className="apr-field"><span>Estado de anclajes</span><select value={rack.anchorageStatus} onChange={e => setRack({ anchorageStatus: e.target.value as typeof rack.anchorageStatus })}><option value="unknown">Desconocido</option><option value="pending_review">Pendiente de revisión</option><option value="documented">Documentado (no verificado)</option></select></label></div><div className="apr-subtitle">Primer nivel de carga</div><div className="apr-grid three"><NumberField label="Cota del nivel" unit="mm" value={rack.levels[0]?.elevationMm ?? null} onChange={v => setLevel({ elevationMm: v })}/><NumberField label="Longitud de larguero" unit="mm" value={rack.levels[0]?.beamLengthMm ?? null} onChange={v => setLevel({ beamLengthMm: v })}/><NumberField label="Palets por nivel" unit="unidades" value={rack.levels[0]?.pallets ?? null} onChange={v => setLevel({ pallets: v })}/></div></section>
+    <section className="apr-panel"><div className="apr-panel-title"><span>05</span><div><h2>Condiciones de operación</h2><p>Datos del equipo y del régimen operativo, sujetos a fuente.</p></div></div><div className="apr-grid"><label className="apr-field"><span>Equipo de manutención</span><input value={project.operatingConditions.handlingEquipment} onChange={e => update("operatingConditions", { ...project.operatingConditions, handlingEquipment: e.target.value })}/></label><NumberField label="Pasillo requerido" unit="mm" value={project.operatingConditions.aisleRequirementMm} onChange={v => update("operatingConditions", { ...project.operatingConditions, aisleRequirementMm: v })}/><label className="apr-field"><span>Perfil operativo</span><input value={project.operatingConditions.operationProfile} onChange={e => update("operatingConditions", { ...project.operatingConditions, operationProfile: e.target.value })}/></label></div></section>
+    <section className="apr-review"><div><span className="eyebrow">CONTROL DE ENTRADAS</span><h2>Revisión de datos</h2><p>{issues.length ? `${issues.length} observaciones pendientes. No se ejecutan comprobaciones resistentes.` : "Entradas básicas completas; esto no valida el diseño estructural."}</p></div><ul>{issues.map((issue, i) => <li key={i}><ShieldAlert size={15}/>{issue}</li>)}</ul><div className="apr-review-foot"><b>Estado: {issues.length ? "PENDIENTE / BLOQUEADO" : "DATOS BÁSICOS COMPLETOS"}</b><span>APR-0 no emite resultados de resistencia ni conformidad.</span></div></section>
+    <div className="apr-footer"><button onClick={() => { if (confirm("¿Eliminar el proyecto guardado en este navegador y crear uno nuevo?")) setProject(blankProject()); }}><Trash2 size={15}/> Restablecer proyecto local</button><span>Los datos permanecen en este navegador hasta que exporte una copia JSON.</span></div>
+  </main>;
+}
