@@ -60,8 +60,10 @@ export default function APRImplantation() {
   const addZone=(kind:OperationalZone["kind"])=>{if(!project)return;const labels={vehicle_aisle:"Pasillo de carretillas",pedestrian:"Paso peatonal",loading:"Zona de carga y descarga",restricted:"Zona restringida"};save({...project,operationalZones:[...project.operationalZones,{id:crypto.randomUUID(),name:labels[kind]+" "+(project.operationalZones.filter(z=>z.kind===kind).length+1),kind,xMm:null,yMm:null,widthMm:null,depthMm:null,angleDeg:0,source:"",requiredClearWidthMm:kind==="vehicle_aisle"?project.operatingConditions?.aisleRequirementMm??null:null}]});};
   if(!project||!rack)return <main className="apr-page"><div className="apr-topbar"><Link href="/proyecto-apr"><ArrowLeft size={16}/> Volver a Proyecto APR</Link><span>IMPLANTACIÓN APR · 0.7</span></div><section className="apr-panel"><h1>Implantación de nave</h1><p>{message}</p><Link href="/proyecto-apr">Abrir Proyecto APR</Link></section></main>;
   const w=project.warehouse.internalWidthMm,l=project.warehouse.internalLengthMm;
-  const drawable=w!==null&&l!==null&&w>0&&l>0;
-  const sx=drawable?900/w:1, sy=drawable?560/l:1;
+  const drawable=w!==null&&l!==null&&Number.isFinite(w)&&Number.isFinite(l)&&w>0&&l>0;
+  const scale=drawable?Math.min(900/w,560/l):1;
+  const offsetX=drawable?(900-w*scale)/2:0, offsetY=drawable?(560-l*scale)/2:0;
+  const sx=scale, sy=scale, originX=30+offsetX, originY=590-offsetY;
   return <main className="apr-page">
     <div className="apr-topbar"><Link href="/proyecto-apr"><ArrowLeft size={16}/> Volver a Proyecto APR</Link><span>IMPLANTACIÓN APR · ESQUEMA 0.7.0</span></div>
     <div className="apr-heading"><div><span className="eyebrow">PLANO GENERAL / COORDENADAS EXPLÍCITAS</span><h1>Implantación de nave</h1><p>{project.project.name}. Origen de coordenadas en la esquina interior inferior izquierda; X = anchura, Y = longitud. Ángulo positivo antihorario.</p></div><div className="apr-status"><span><Save size={15}/> {message || "Edición local"}</span></div></div>
