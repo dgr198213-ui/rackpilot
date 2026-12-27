@@ -38,6 +38,16 @@ export default function APRImplantation() {
     for(const item of rects){const {row}=item;if(!item.valid){result.push(row.name+": posición, orientación y dimensiones exteriores de implantación pendientes.");continue;}item.poly=corners(row.placement.xMm!,row.placement.yMm!,row.footprintLengthMm!,row.footprintDepthMm!,row.placement.angleDeg!);if(width!==null&&length!==null&&item.poly.some(([x,y])=>x<0||y<0||x>width||y>length))result.push(row.name+": la huella declarada rebasa los límites interiores de la nave.");}
     for(let i=0;i<rects.length;i++)for(let j=i+1;j<rects.length;j++)if(rects[i].poly&&rects[j].poly&&overlaps(rects[i].poly!,rects[j].poly!))result.push("Posible solape geométrico entre "+rects[i].row.name+" y "+rects[j].row.name+".");
     for(const item of rects)if(item.poly)for(const obstacle of project.siteObstacles){if(obstacle.xMm===null||obstacle.yMm===null||obstacle.widthMm===null||obstacle.depthMm===null||obstacle.widthMm<=0||obstacle.depthMm<=0)continue;const op=corners(obstacle.xMm,obstacle.yMm,obstacle.widthMm,obstacle.depthMm,0);if(overlaps(item.poly,op))result.push("Posible solape entre "+item.row.name+" y el obstáculo "+obstacle.name+".");}
+    const mobile=project.mobileEnvelopes.map(item=>({item,poly:item.xMm!==null&&item.yMm!==null&&item.widthMm!==null&&item.widthMm>0&&item.depthMm!==null&&item.depthMm>0&&item.angleDeg!==null?corners(item.xMm,item.yMm,item.widthMm,item.depthMm,item.angleDeg):null}));
+    for(const m of mobile){
+      if(!m.poly){result.push(m.item.name+": posición, orientación o envolvente incompleta.");continue;}
+      for(const obstacle of project.siteObstacles){
+        if(obstacle.xMm===null||obstacle.yMm===null||obstacle.widthMm===null||obstacle.depthMm===null||obstacle.widthMm<=0||obstacle.depthMm<=0)continue;
+        if(overlaps(m.poly,corners(obstacle.xMm,obstacle.yMm,obstacle.widthMm,obstacle.depthMm,0)))result.push("Posible solape entre "+m.item.name+" y el obstáculo "+obstacle.name+".");
+      }
+      if(m.item.kind==="handling_equipment")for(const rackRect of rects)if(rackRect.poly&&overlaps(m.poly,rackRect.poly))result.push("La envolvente declarada de "+m.item.name+" intersecta la huella de "+rackRect.row.name+".");
+    }
+    for(let i=0;i<mobile.length;i++)for(let j=i+1;j<mobile.length;j++)if(mobile[i].poly&&mobile[j].poly&&overlaps(mobile[i].poly,mobile[j].poly))result.push("Posible solape entre "+mobile[i].item.name+" y "+mobile[j].item.name+".");
     if(width===null||length===null)result.push("Límites de nave incompletos: no se comprueba el encaje respecto al perímetro.");
     return result;
   },[project,rack]);
