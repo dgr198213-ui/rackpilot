@@ -4,22 +4,24 @@ import { Link } from "wouter";
 
 type LoadUnit = { id: string; name: string; widthMm: number | null; depthMm: number | null; heightMm: number | null; massKg: number | null };
 type Level = { id: string; elevationMm: number | null; beamLengthMm: number | null; pallets: number | null };
+type Bay = { id: string; name: string; clearWidthMm: number | null };
+type RackRow = { id: string; name: string; bays: Bay[] };
 type Project = {
-  schemaVersion: "0.1.0"; app: { name: "RackPilot"; version: string }; exportedAt?: string;
+  schemaVersion: "0.2.0"; app: { name: "RackPilot"; version: string }; exportedAt?: string;
   project: { id: string; name: string; reference: string; client: string; location: string; revision: number; status: "draft" };
   warehouse: { internalWidthMm: number | null; internalLengthMm: number | null; clearHeightMm: number | null };
   loadUnits: LoadUnit[];
   operatingConditions: { handlingEquipment: string; aisleRequirementMm: number | null; operationProfile: string };
-  rackConfigurations: Array<{ id: string; systemType: "APR"; manufacturer: string; family: string; model: string; overallHeightMm: number | null; frameDepthMm: number | null; bayCount: number | null; levels: Level[]; anchorageStatus: "unknown" | "documented" | "pending_review" }>;
+  rackConfigurations: Array<{ id: string; systemType: "APR"; manufacturer: string; family: string; model: string; overallHeightMm: number | null; frameDepthMm: number | null; bayCount: number | null; rows: RackRow[]; levels: Level[]; anchorageStatus: "unknown" | "documented" | "pending_review" }>;
   assumptions: string[]; validationIssues: Array<{ code: string; severity: "blocking" | "warning"; message: string }>; checkRuns: never[];
 };
 const blankProject = (): Project => ({
-  schemaVersion: "0.1.0", app: { name: "RackPilot", version: "1.1.0" },
+  schemaVersion: "0.2.0", app: { name: "RackPilot", version: "1.2.0" },
   project: { id: crypto.randomUUID(), name: "Nuevo proyecto APR", reference: "", client: "", location: "", revision: 1, status: "draft" },
   warehouse: { internalWidthMm: null, internalLengthMm: null, clearHeightMm: null },
   loadUnits: [{ id: crypto.randomUUID(), name: "Palet 1", widthMm: null, depthMm: null, heightMm: null, massKg: null }],
   operatingConditions: { handlingEquipment: "", aisleRequirementMm: null, operationProfile: "" },
-  rackConfigurations: [{ id: crypto.randomUUID(), systemType: "APR", manufacturer: "", family: "", model: "", overallHeightMm: null, frameDepthMm: null, bayCount: null, levels: [{ id: crypto.randomUUID(), elevationMm: null, beamLengthMm: null, pallets: null }], anchorageStatus: "unknown" }],
+  rackConfigurations: [{ id: crypto.randomUUID(), systemType: "APR", manufacturer: "", family: "", model: "", overallHeightMm: null, frameDepthMm: null, bayCount: 1, rows: [{ id: crypto.randomUUID(), name: "Alineación 1", bays: [{ id: crypto.randomUUID(), name: "Bahía 1", clearWidthMm: null }] }], levels: [{ id: crypto.randomUUID(), elevationMm: null, beamLengthMm: null, pallets: null }], anchorageStatus: "unknown" }],
   assumptions: [], validationIssues: [], checkRuns: []
 });
 const STORAGE_KEY = "rackpilot.apr.project.v1";
@@ -43,8 +45,27 @@ function isLevel(value: unknown): value is Level {
   return isRecord(value) && isText(value.id) && isNullableNumber(value.elevationMm) &&
     isNullableNumber(value.beamLengthMm) && isNullablePositiveInteger(value.pallets);
 }
+function isBay(value: unknown): value is Bay {
+  return isRecord(value) && isText(value.id) && isText(value.name) && isNullableNumber(value.clearWidthMm);
+}
+function isRackRow(value: unknown): value is RackRow {
+  return isRecord(value) && isText(value.id) && isText(value.name) &&
+    Array.isArray(value.bays) && value.bays.length > 0 && value.bays.every(isBay);
+}
+function migrateProjectData(value: unknown): unknown {
+  if (!isRecord(value) || value.schemaVersion !== "0.1.0" || !Array.isArray(value.rackConfigurations)) return value;
+  const racks = value.rackConfigurations.map((item) => {
+    if (!isRecord(item)) return item;
+    const count = typeof item.bayCount === "number" && Number.isSafeInteger(item.bayCount) && item.bayCount > 0 ? Math.min(item.bayCount, 100) : 1;
+    return {
+      ...item,
+      rows: [{ id: crypto.randomUUID(), name: "Alineación 1", bays: Array.from({ length: count }, (_, index) => ({ id: crypto.randomUUID(), name: `Bahía ${index + 1}`, clearWidthMm: null })) }]
+    };
+  });
+  return { ...value, schemaVersion: "0.2.0", app: { ...value.app, version: "1.2.0" }, rackConfigurations: racks };
+}
 function isProjectData(value: unknown): value is Project {
-  if (!isRecord(value) || value.schemaVersion !== "0.1.0" || !isRecord(value.app) ||
+  if (!isRecord(value) || value.schemaVersion !== "0.2.0" || !isRecord(value.app) ||
       value.app.name !== "RackPilot" || !isText(value.app.version) ||
       !isRecord(value.project) || !isText(value.project.id) || !isText(value.project.name) ||
       !isText(value.project.reference) || !isText(value.project.client) ||
@@ -63,7 +84,7 @@ function isProjectData(value: unknown): value is Project {
         isText(rack.id) && rack.systemType === "APR" &&
         isText(rack.manufacturer) && isText(rack.family) && isText(rack.model) &&
         isNullableNumber(rack.overallHeightMm) && isNullableNumber(rack.frameDepthMm) &&
-        isNullablePositiveInteger(rack.bayCount) && Array.isArray(rack.levels) &&
+        isNullablePositiveInteger(rack.bayCount) && Array.isArray(rack.rows) && rack.rows.length > 0 && rack.rows.every(isRackRow) && Array.isArray(rack.levels) &&
         rack.levels.length > 0 && rack.levels.every(isLevel) &&
         ["unknown", "documented", "pending_review"].includes(String(rack.anchorageStatus))) ||
       !Array.isArray(value.assumptions) || !value.assumptions.every(isText) ||
@@ -78,7 +99,7 @@ function loadSavedProject(): Project {
   try {
     raw = localStorage.getItem(STORAGE_KEY);
     if (!raw) return blankProject();
-    const parsed: unknown = JSON.parse(raw);
+    const parsed: unknown = migrateProjectData(JSON.parse(raw));
     if (isProjectData(parsed)) return parsed;
     try { localStorage.setItem(`${STORAGE_KEY}.recovery`, raw); } catch { /* Recovery is best-effort. */ }
     return blankProject();
@@ -114,6 +135,7 @@ export default function APRWorkspace() {
     const rack = project.rackConfigurations[0];
     if (rack && (!rack.manufacturer.trim() || !rack.family.trim() || !rack.model.trim())) out.push("Identificación de fabricante, familia y modelo APR incompleta.");
     if (rack && (rack.overallHeightMm === null || rack.frameDepthMm === null || rack.bayCount === null)) out.push("Geometría principal del rack APR incompleta.");
+    if (rack?.rows.some(row => row.bays.some(bay => bay.clearWidthMm === null || bay.clearWidthMm <= 0))) out.push("Una o varias bahías no tienen una luz libre válida.");
     if (rack?.anchorageStatus === "unknown") out.push("Condición de anclaje desconocida.");
     if (project.loadUnits.some(x => x.massKg === null || x.widthMm === null || x.depthMm === null || x.heightMm === null)) out.push("Una o varias unidades de carga tienen dimensiones o masa pendientes.");
     if (rack?.levels.some(level => level.pallets !== null && (!Number.isSafeInteger(level.pallets) || level.pallets < 1))) out.push("El número de palets por nivel debe ser un entero positivo.");
@@ -127,8 +149,8 @@ export default function APRWorkspace() {
   const importJson = async (file?: File) => {
     if (!file) return;
     try {
-      const parsed: unknown = JSON.parse(await file.text());
-      if (!isProjectData(parsed)) throw new Error("El archivo no cumple el esquema APR 0.1.0 o contiene campos incompatibles. No se han modificado los datos actuales.");
+      const parsed: unknown = migrateProjectData(JSON.parse(await file.text()));
+      if (!isProjectData(parsed)) throw new Error("El archivo no cumple el esquema APR 0.2.0 ni un esquema anterior compatible. No se han modificado los datos actuales.");
       setProject(parsed); alert("Proyecto importado y guardado localmente.");
     } catch (error) { alert(error instanceof Error ? error.message : "No se pudo importar el archivo."); }
     if (fileRef.current) fileRef.current.value = "";
@@ -147,14 +169,32 @@ export default function APRWorkspace() {
     if (rack.levels.length <= 1) return alert("Debe conservar al menos un nivel de carga.");
     setRack({ levels: rack.levels.filter(level => level.id !== id) });
   };
+  const addRow = () => setRack({ rows: [...rack.rows, { id: crypto.randomUUID(), name: `Alineación ${rack.rows.length + 1}`, bays: [{ id: crypto.randomUUID(), name: "Bahía 1", clearWidthMm: null }] }] });
+  const updateRow = (id: string, patch: Partial<RackRow>) => setRack({ rows: rack.rows.map(row => row.id === id ? { ...row, ...patch } : row) });
+  const removeRow = (id: string) => {
+    if (rack.rows.length <= 1) return alert("Debe conservar al menos una alineación.");
+    setRack({ rows: rack.rows.filter(row => row.id !== id) });
+  };
+  const addBay = (rowId: string) => {
+    const rows = rack.rows.map(row => row.id === rowId ? { ...row, bays: [...row.bays, { id: crypto.randomUUID(), name: `Bahía ${row.bays.length + 1}`, clearWidthMm: null }] } : row);
+    setRack({ rows, bayCount: rows.reduce((total, row) => total + row.bays.length, 0) });
+  };
+  const updateBay = (rowId: string, bayId: string, patch: Partial<Bay>) => setRack({ rows: rack.rows.map(row => row.id === rowId ? { ...row, bays: row.bays.map(bay => bay.id === bayId ? { ...bay, ...patch } : bay) } : row) });
+  const removeBay = (rowId: string, bayId: string) => {
+    const target = rack.rows.find(row => row.id === rowId);
+    if (!target || target.bays.length <= 1) return alert("Cada alineación debe conservar al menos una bahía.");
+    const rows = rack.rows.map(row => row.id === rowId ? { ...row, bays: row.bays.filter(bay => bay.id !== bayId) } : row);
+    setRack({ rows, bayCount: rows.reduce((total, row) => total + row.bays.length, 0) });
+  };
+
   return <main className="apr-page">
     <div className="apr-topbar"><Link href="/"><ArrowLeft size={16}/> Volver a RackPilot</Link><span>APR-0 · ESPACIO DE TRABAJO</span></div>
     <div className="apr-heading"><div><span className="eyebrow">PROYECTO TÉCNICO / PALetIZACIÓN CONVENCIONAL</span><h1>Proyecto APR</h1><p>Defina la geometría, unidad de carga, configuración y procedencia de los datos. Esta fase organiza el proyecto; todavía no realiza cálculo resistente.</p></div><div className="apr-actions"><button onClick={() => fileRef.current?.click()}><FolderOpen size={16}/> Importar JSON</button><button onClick={exportJson}><Download size={16}/> Exportar JSON</button><button className="primary" onClick={() => setProject(blankProject())}><Plus size={16}/> Nuevo</button><input ref={fileRef} type="file" accept="application/json,.json" hidden onChange={e => void importJson(e.target.files?.[0])}/></div></div>
-    <div className="apr-status"><span><Save size={15}/> {saveError || (savedAt ? `Guardado local · ${savedAt}` : "Guardando…")}</span><span><FileJson size={15}/> Esquema 0.1.0</span><span><ShieldAlert size={15}/> Sin cálculo estructural</span></div>
+    <div className="apr-status"><span><Save size={15}/> {saveError || (savedAt ? `Guardado local · ${savedAt}` : "Guardando…")}</span><span><FileJson size={15}/> Esquema 0.2.0</span><span><ShieldAlert size={15}/> Sin cálculo estructural</span></div>
     <section className="apr-panel"><div className="apr-panel-title"><span>01</span><div><h2>Identificación del proyecto</h2><p>Datos administrativos y de trazabilidad.</p></div></div><div className="apr-grid"><label className="apr-field"><span>Nombre del proyecto</span><input value={project.project.name} onChange={e => update("project", { ...project.project, name: e.target.value })}/></label><label className="apr-field"><span>Referencia</span><input value={project.project.reference} onChange={e => update("project", { ...project.project, reference: e.target.value })}/></label><label className="apr-field"><span>Cliente</span><input value={project.project.client} onChange={e => update("project", { ...project.project, client: e.target.value })}/></label><label className="apr-field"><span>Emplazamiento</span><input value={project.project.location} onChange={e => update("project", { ...project.project, location: e.target.value })}/></label></div></section>
     <section className="apr-panel"><div className="apr-panel-title"><span>02</span><div><h2>Geometría del almacén</h2><p>Introduzca dimensiones interiores conocidas. Los campos vacíos no se suponen.</p></div></div><div className="apr-grid three"><NumberField label="Anchura interior" unit="mm" value={project.warehouse.internalWidthMm} onChange={v => update("warehouse", { ...project.warehouse, internalWidthMm: v })}/><NumberField label="Longitud interior" unit="mm" value={project.warehouse.internalLengthMm} onChange={v => update("warehouse", { ...project.warehouse, internalLengthMm: v })}/><NumberField label="Altura libre" unit="mm" value={project.warehouse.clearHeightMm} onChange={v => update("warehouse", { ...project.warehouse, clearHeightMm: v })}/></div></section>
     <section className="apr-panel"><div className="apr-panel-title"><span>03</span><div><h2>Unidades de carga</h2><p>Registre cada tipo de unidad de carga que interviene en el proyecto.</p></div></div>{project.loadUnits.map((loadUnit, index) => <div className="apr-subsection" key={loadUnit.id}><div className="apr-subtitle">Unidad {index + 1}<button type="button" onClick={() => removeLoadUnit(loadUnit.id)} disabled={project.loadUnits.length <= 1}>Eliminar</button></div><div className="apr-grid"><label className="apr-field"><span>Identificación</span><input value={loadUnit.name} onChange={e => updateLoadUnit(loadUnit.id, { name: e.target.value })}/></label><NumberField label="Ancho" unit="mm" value={loadUnit.widthMm} onChange={v => updateLoadUnit(loadUnit.id, { widthMm: v })}/><NumberField label="Profundidad" unit="mm" value={loadUnit.depthMm} onChange={v => updateLoadUnit(loadUnit.id, { depthMm: v })}/><NumberField label="Altura total" unit="mm" value={loadUnit.heightMm} onChange={v => updateLoadUnit(loadUnit.id, { heightMm: v })}/><NumberField label="Masa bruta" unit="kg" value={loadUnit.massKg} onChange={v => updateLoadUnit(loadUnit.id, { massKg: v })}/></div></div>)}<div className="apr-actions"><button type="button" onClick={addLoadUnit}><Plus size={15}/> Añadir unidad de carga</button></div></section>
-    <section className="apr-panel"><div className="apr-panel-title"><span>04</span><div><h2>Configuración APR</h2><p>Identifique el sistema y los datos de catálogo. No se asignan propiedades mecánicas por defecto.</p></div></div><div className="apr-grid"><label className="apr-field"><span>Fabricante</span><input value={rack.manufacturer} onChange={e => setRack({ manufacturer: e.target.value })} placeholder="Pendiente de identificar"/></label><label className="apr-field"><span>Familia</span><input value={rack.family} onChange={e => setRack({ family: e.target.value })} placeholder="Familia de producto"/></label><label className="apr-field"><span>Modelo / referencia</span><input value={rack.model} onChange={e => setRack({ model: e.target.value })} placeholder="Referencia exacta"/></label><NumberField label="Altura total" unit="mm" value={rack.overallHeightMm} onChange={v => setRack({ overallHeightMm: v })}/><NumberField label="Profundidad de bastidor" unit="mm" value={rack.frameDepthMm} onChange={v => setRack({ frameDepthMm: v })}/><NumberField label="Número de bahías" unit="unidades" value={rack.bayCount} onChange={v => setRack({ bayCount: v })}/><label className="apr-field"><span>Estado de anclajes</span><select value={rack.anchorageStatus} onChange={e => setRack({ anchorageStatus: e.target.value as typeof rack.anchorageStatus })}><option value="unknown">Desconocido</option><option value="pending_review">Pendiente de revisión</option><option value="documented">Documentado (no verificado)</option></select></label></div><div className="apr-subtitle">Niveles de carga</div>{rack.levels.map((level, index) => <div className="apr-subsection" key={level.id}><div className="apr-subtitle">Nivel {index + 1}<button type="button" onClick={() => removeLevel(level.id)} disabled={rack.levels.length <= 1}>Eliminar</button></div><div className="apr-grid three"><NumberField label="Cota del nivel" unit="mm" value={level.elevationMm} onChange={v => updateLevel(level.id, { elevationMm: v })}/><NumberField label="Longitud de larguero" unit="mm" value={level.beamLengthMm} onChange={v => updateLevel(level.id, { beamLengthMm: v })}/><NumberField label="Palets por nivel" unit="unidades" value={level.pallets} onChange={v => updateLevel(level.id, { pallets: v })}/></div></div>)}<div className="apr-actions"><button type="button" onClick={addLevel}><Plus size={15}/> Añadir nivel</button></div></section>
+    <section className="apr-panel"><div className="apr-panel-title"><span>04</span><div><h2>Configuración APR</h2><p>Identifique el sistema y los datos de catálogo. No se asignan propiedades mecánicas por defecto.</p></div></div><div className="apr-grid"><label className="apr-field"><span>Fabricante</span><input value={rack.manufacturer} onChange={e => setRack({ manufacturer: e.target.value })} placeholder="Pendiente de identificar"/></label><label className="apr-field"><span>Familia</span><input value={rack.family} onChange={e => setRack({ family: e.target.value })} placeholder="Familia de producto"/></label><label className="apr-field"><span>Modelo / referencia</span><input value={rack.model} onChange={e => setRack({ model: e.target.value })} placeholder="Referencia exacta"/></label><NumberField label="Altura total" unit="mm" value={rack.overallHeightMm} onChange={v => setRack({ overallHeightMm: v })}/><NumberField label="Profundidad de bastidor" unit="mm" value={rack.frameDepthMm} onChange={v => setRack({ frameDepthMm: v })}/><NumberField label="Número de bahías" unit="unidades" value={rack.bayCount} onChange={v => setRack({ bayCount: v })}/><label className="apr-field"><span>Estado de anclajes</span><select value={rack.anchorageStatus} onChange={e => setRack({ anchorageStatus: e.target.value as typeof rack.anchorageStatus })}><option value="unknown">Desconocido</option><option value="pending_review">Pendiente de revisión</option><option value="documented">Documentado (no verificado)</option></select></label></div><div className="apr-subtitle">Alineaciones y bahías</div>{rack.rows.map((row, rowIndex) => <div className="apr-subsection" key={row.id}><div className="apr-subtitle">Alineación {rowIndex + 1}<button type="button" onClick={() => removeRow(row.id)} disabled={rack.rows.length <= 1}>Eliminar alineación</button></div><label className="apr-field"><span>Nombre de alineación</span><input value={row.name} onChange={e => updateRow(row.id, { name: e.target.value })}/></label><div className="apr-bay-list">{row.bays.map((bay, bayIndex) => <div className="apr-bay-editor" key={bay.id}><label className="apr-field"><span>Bahía {bayIndex + 1} · Identificación</span><input value={bay.name} onChange={e => updateBay(row.id, bay.id, { name: e.target.value })}/></label><NumberField label="Luz libre de bahía" unit="mm" value={bay.clearWidthMm} onChange={v => updateBay(row.id, bay.id, { clearWidthMm: v })}/><button type="button" onClick={() => removeBay(row.id, bay.id)} disabled={row.bays.length <= 1}>Eliminar bahía</button></div>)}</div><div className="apr-actions"><button type="button" onClick={() => addBay(row.id)}><Plus size={15}/> Añadir bahía a esta alineación</button></div></div>)}<div className="apr-actions"><button type="button" onClick={addRow}><Plus size={15}/> Añadir alineación</button></div><div className="apr-geometry"><h3>Esquema en planta · distribución de bahías</h3>{rack.rows.map(row => <div className="apr-plan-row" key={row.id}><b>{row.name}</b><div>{row.bays.map(bay => <span key={bay.id}><strong>{bay.name}</strong><small>{bay.clearWidthMm !== null ? `${bay.clearWidthMm} mm` : "Luz pendiente"}</small></span>)}</div></div>)}<p>Esquema de organización, no representación a escala ni plano de montaje.</p></div><div className="apr-subtitle">Niveles de carga</div>{rack.levels.map((level, index) => <div className="apr-subsection" key={level.id}><div className="apr-subtitle">Nivel {index + 1}<button type="button" onClick={() => removeLevel(level.id)} disabled={rack.levels.length <= 1}>Eliminar</button></div><div className="apr-grid three"><NumberField label="Cota del nivel" unit="mm" value={level.elevationMm} onChange={v => updateLevel(level.id, { elevationMm: v })}/><NumberField label="Longitud de larguero" unit="mm" value={level.beamLengthMm} onChange={v => updateLevel(level.id, { beamLengthMm: v })}/><NumberField label="Palets por nivel" unit="unidades" value={level.pallets} onChange={v => updateLevel(level.id, { pallets: v })}/></div></div>)}<div className="apr-actions"><button type="button" onClick={addLevel}><Plus size={15}/> Añadir nivel</button></div></section>
     <section className="apr-panel"><div className="apr-panel-title"><span>05</span><div><h2>Condiciones de operación</h2><p>Datos del equipo y del régimen operativo, sujetos a fuente.</p></div></div><div className="apr-grid"><label className="apr-field"><span>Equipo de manutención</span><input value={project.operatingConditions.handlingEquipment} onChange={e => update("operatingConditions", { ...project.operatingConditions, handlingEquipment: e.target.value })}/></label><NumberField label="Pasillo requerido" unit="mm" value={project.operatingConditions.aisleRequirementMm} onChange={v => update("operatingConditions", { ...project.operatingConditions, aisleRequirementMm: v })}/><label className="apr-field"><span>Perfil operativo</span><input value={project.operatingConditions.operationProfile} onChange={e => update("operatingConditions", { ...project.operatingConditions, operationProfile: e.target.value })}/></label></div></section>
     <section className="apr-review"><div><span className="eyebrow">CONTROL DE ENTRADAS</span><h2>Revisión de datos</h2><p>{issues.length ? `${issues.length} observaciones pendientes. No se ejecutan comprobaciones resistentes.` : "Entradas básicas completas; esto no valida el diseño estructural."}</p></div><ul>{issues.map((issue, i) => <li key={i}><ShieldAlert size={15}/>{issue}</li>)}</ul><div className="apr-review-foot"><b>Estado: {issues.length ? "PENDIENTE / BLOQUEADO" : "DATOS BÁSICOS COMPLETOS"}</b><span>APR-0 no emite resultados de resistencia ni conformidad.</span></div></section>
     <div className="apr-footer"><button onClick={() => { if (confirm("¿Eliminar el proyecto guardado en este navegador y crear uno nuevo?")) setProject(blankProject()); }}><Trash2 size={15}/> Restablecer proyecto local</button><span>Los datos permanecen en este navegador hasta que exporte una copia JSON.</span></div>
