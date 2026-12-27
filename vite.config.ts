@@ -185,6 +185,16 @@ export default defineConfig({
   build: {
     outDir: path.resolve(import.meta.dirname, "dist/public"),
     emptyOutDir: true,
+    rollupOptions: {
+      input: {
+        main: path.resolve(import.meta.dirname, "client/index.html"),
+        "calculadora/index": path.resolve(import.meta.dirname, "client/calculadora/index.html"),
+        "tipos-de-racks/index": path.resolve(import.meta.dirname, "client/tipos-de-racks/index.html"),
+        "capacidad-de-carga/index": path.resolve(import.meta.dirname, "client/capacidad-de-carga/index.html"),
+        "layouts/index": path.resolve(import.meta.dirname, "client/layouts/index.html"),
+        "software-diseno-almacenes/index": path.resolve(import.meta.dirname, "client/software-diseno-almacenes/index.html"),
+      },
+    },
   },
   server: {
     host: true,
