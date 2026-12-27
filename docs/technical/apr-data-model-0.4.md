@@ -22,7 +22,7 @@ Cada configuración contiene `components[]`. Cada registro conserva:
 
 ## Reglas de integridad
 
-1. No generar cantidades a partir del número de bahías, niveles o geometría hasta disponer de reglas de despiece específicas, verificadas y probadas por sistema/fabricante.
+1. Las reglas geométricas preliminares deben estar documentadas, versionadas y visibles como estimaciones; no deben presentarse como lista de fabricación ni regla normativa.
 2. Una cantidad pendiente permanece como `null`; no se sustituye por cero ni por una cantidad supuesta.
 3. Una cantidad estimada debe incluir una nota de criterio.
 4. Si se elimina una referencia documental vinculada, la validación debe advertir del vínculo roto.
@@ -64,3 +64,8 @@ Las líneas generadas se identifican con la etiqueta `[RP-GEO-APR-01]` en sus no
 - Antes de presupuestar, el usuario debe contrastar el resultado con el plano de implantación, la configuración real y la documentación exacta del fabricante.
 
 La cantidad generada se almacena como `quantityOrigin: "estimated"` y se presenta como estimación geométrica/manual. La regla es una ayuda de medición preliminar, no una regla normativa ni una validación de ingeniería.
+
+
+## Representación geométrica SVG
+
+La vista de planta y los alzados se generan desde `rows`, `bays`, `clearWidthMm`, `levels`, `elevationMm`, `overallHeightMm` y `frameDepthMm`. Las reglas de proporcionalidad, escalado y advertencias se detallan en `apr-drawings-specification.md`. Las vistas no crean ni modifican componentes del despiece y no aportan propiedades resistentes.
