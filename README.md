@@ -42,7 +42,7 @@ La lista expresa el alcance previsto de la plataforma, no significa que todos lo
 - Catálogo documental consultable en `/catalogo`, con búsqueda, filtro por sistema y enlaces de referencia a fabricantes y documentos.
 - La calculadora general existente ofrece estimaciones preliminares y no constituye un cálculo estructural.
 
-### Espacio de trabajo APR — fase APR-0 / modelo 0.6.0
+### Espacio de trabajo APR — fase APR-0 / modelo 0.7.0
 
 La primera base del espacio APR permite registrar localmente:
 
@@ -54,7 +54,9 @@ La primera base del espacio APR permite registrar localmente:
 - Vistas SVG en planta, alzado y bastidor isométrico esquemático por alineación, vinculadas a bahías, niveles y despiece; las escalas y limitaciones se indican según los datos disponibles.
 - Validaciones geométricas básicas de identificación, luces, cotas, orden de niveles y coherencia del número de bahías.
 - Condiciones de operación y estado de los anclajes.
-- Equipo de manutención, pasillo y perfil de operación.
+- Equipo de manutención con fabricante, modelo, huella, anchura de pasillo declarada por fabricante y referencia documental (revisión y página).
+- Zonas operativas explícitas: pasillos de carretillas, pasos peatonales, carga/descarga y zonas restringidas, con coordenadas, orientación, dimensiones, procedencia y requisito de anchura cuando se conozca.
+- Comparación geométrica entre anchura declarada y requisito introducido; detección de intersecciones de pasillos con racks y obstáculos. No equivale a validación normativa ni de maniobrabilidad.
 - Campos pendientes de completar.
 - Guardado local con aviso ante errores, importación y exportación JSON.
 - Generación de un expediente preliminar imprimible desde el navegador y guardable como PDF, con identificación, almacén, unidades de carga, configuración, operación, pendientes y revisión requerida por ingeniería.
@@ -64,7 +66,7 @@ La primera base del espacio APR permite registrar localmente:
 - Registro por elemento de código, descripción, modelo, cantidad, unidad, origen de cantidad, ubicación, notas y referencia documental vinculada.
 - Propuesta geométrica preliminar de puntales y largueros mediante la regla explícita RP-GEO-APR-01; se genera solo cuando el usuario la solicita, conserva componentes manuales y requiere revisión frente a la configuración real.
 - Migración automática de proyectos 0.3.0 al esquema 0.4.0, añadiendo un despiece vacío sin inventar componentes ni cantidades.
-- Migración automática secuencial de proyectos APR 0.1.0 a 0.6.0, conservando los datos anteriores y dejando vacíos los nuevos campos no conocidos.
+- Migración automática secuencial de proyectos APR 0.1.0 a 0.7.0, conservando los datos anteriores y dejando vacíos los nuevos campos no conocidos.
 - Copia local de recuperación cuando se detecta un JSON guardado incompatible.
 
 El expediente exportado se considera documentación de diseño preliminar para revisión; no acredita el cálculo resistente ni la conformidad del sistema. El registro documental por componente está disponible como captura manual. La asociación automática de parámetros, capacidades y tablas del fabricante sigue pendiente y no se realiza en esta fase.
@@ -128,6 +130,7 @@ La ruta `/catalogo` presenta el directorio inicial de fabricantes y entidades, p
 - `docs/technical/apr-data-model-0.4.md` — despiece preliminar, cantidades estimadas/manuales y migración de esquema.
 - `docs/technical/apr-data-model-0.5.md` — coordenadas de implantación, huellas exteriores explícitas, obstáculos y alcance de detección geométrica.
 - `docs/technical/apr-data-model-0.6.md` — envolventes estáticas de unidades de carga y equipos de manutención.
+- `docs/technical/apr-data-model-0.7.md` — ficha documental de equipos, zonas operativas y comparaciones geométricas de anchura.
 - `docs/technical/apr-implantation-specification.md` — sistema de referencia, representación de planta y límites de las comprobaciones, incluida la envolvente móvil estática.
 - `docs/technical/apr-drawings-specification.md` — alcance, reglas de escala y limitaciones de las vistas SVG APR y del bastidor isométrico.
 - `docs/technical/library-catalogue-baseline.md` — directorio documental de fabricantes, taxonomía de sistemas, documentos y reglas de importación.
